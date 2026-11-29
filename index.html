@@ -10,7 +10,7 @@ h2{text-align:center;margin:8px 0}
 .card{background:#fff;padding:12px;border-radius:12px;margin-bottom:10px}
 input,textarea,select,button{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #ddd;font-size:15px;box-sizing:border-box}
 button{background:#0a7a42;color:#fff;font-weight:bold;border:none}
-button.black{background:#111} button.purple{background:#5b2d90} button.green{background:#25D366;color:#000} button.red{background:#c00} button.orange{background:#ff9800} button.grey{background:#ddd;color:#111}
+button.black{background:#111} button.purple{background:#5b2d90} button.green{background:#25D366;color:#000} button.red{background:#c00} button.orange{background:#ff9800} button.grey{background:#ddd;color:#111} button.blue{background:#007bff}
 label{font-size:12px;color:#666;font-weight:bold;margin:8px 0 0;display:block}
 table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
 th,td{border:1px solid #eee;padding:7px;text-align:left}
@@ -44,7 +44,7 @@ th{background:#0a7a42;color:#fff}
 <button onclick="show('report')">📊 Report</button>
 </div>
 <div id="pay" class="tab active card">
-<h3 style="margin:0">🧑 Tenant / Pay - v27.8 Jan 2027</h3>
+<h3 style="margin:0">🧑 Tenant / Pay - v27.9 Statement</h3>
 <div class="janBox"><b>🎓 Uni Closes 20th Dec | Opens Jan 2027</b><br><b>Jan 2027 Intake: NO SECURITY for anyone.</b> Rent only.<br>All tenants are OLD.</div>
 <div class="priceBox" style="margin-top:8px"><b>JAN 2027 - NO SECURITY:</b><br>Old Single 21,000 | Old Double 34,000 (17,000 each)<br><b>NORMAL (Security ON):</b><br>Old Single 22,500 | Old Double 37,000 (18,500 each) | New Single 21,000 | New Double 34,000</div>
 <div class="stats" style="margin-top:8px"><div class="stat">Active<b id="statCount">0</b></div><div class="stat">Collected<b id="statTotal">0</b></div><div class="stat">Cancelled<b id="statCancel">0</b></div></div>
@@ -87,7 +87,7 @@ th{background:#0a7a42;color:#fff}
 <button onclick="downloadBackup()" style="background:#ff9800">💾 Download Backup Now</button>
 <div style="overflow-x:auto">
 <table>
-<thead><tr><th>Room</th><th>Name</th><th>Period</th><th>Type</th><th>ID</th><th>Phone</th><th>Code</th><th>Amount</th><th>Total Due</th><th>Date</th><th>Bal</th><th>Status</th><th></th></tr></thead>
+<thead><tr><th>Room</th><th>Name</th><th>Period</th><th>Type</th><th>ID</th><th>Phone</th><th>Code (Latest)</th><th>Amount</th><th>Total Due</th><th>Date</th><th>Bal</th><th>Status</th><th>Instalments</th><th>Statement</th><th></th></tr></thead>
 <tbody id="adminBody"></tbody>
 </table>
 </div>
@@ -172,15 +172,18 @@ th{background:#0a7a42;color:#fff}
 <button class="black" onclick="genReport(true)">Generate ALL Hostels - BOTH</button>
 <button class="green" onclick="sendWhatsApp()">📲 Send to Boss</button>
 <pre id="reportOut" style="white-space:pre-wrap;background:#fff;padding:10px;border-radius:10px"></pre>
+<div id="statementBox" style="display:none;background:#fff;padding:12px;border-radius:10px;margin-top:10px">
+<h3 style="margin:0">📄 Tenant Statement</h3>
+<pre id="statementOut" style="white-space:pre-wrap;font-size:13px"></pre>
+<button class="green" onclick="sendStatementWhatsApp()">📲 Send Statement to Tenant / Boss</button>
+<button class="grey" onclick="document.getElementById('statementBox').style.display='none'">Close</button>
 </div>
-  <script>
+</div>
+<script>
 const HOSTELS={parkwood:{name:'Parkwood Hostels',paybill:'516600',account:'589001',expected:22500},oakville:{name:'Oakville Hostels',paybill:'247247',account:'0766374370',expected:22500}};
 function getTotalDue(tt,rt,period){
   period=period||document.getElementById('tPeriod')?.value||'Jan2027';
-  if(period==='Jan2027'){
-    if(rt==='Double') return 34000;
-    return 21000;
-  }
+  if(period==='Jan2027'){ if(rt==='Double') return 34000; return 21000; }
   if(tt==='Old'&&rt==='Single') return 22500;
   if(tt==='New'&&rt==='Double') return 34000;
   if(tt==='Old'&&rt==='Double') return 37000;
@@ -190,23 +193,29 @@ function updateTotalDue(){ let tt=document.getElementById('tTenantType').value; 
 function updateBalancePreview(){ let td=parseFloat(document.getElementById('tTotalDue').value)||0; let amt=parseFloat(document.getElementById('tAmount').value)||0; document.getElementById('tBalPreview').value=td-amt; }
 let cur=localStorage.getItem('parkwood_cur')||'parkwood';
 function H(){return HOSTELS[cur];}
-function key(h){return 'parkwood_'+(h||cur)+'_v278';}
-function ukey(h){return 'parkwood_'+(h||cur)+'_v278_un';}
-function ckey(h){return 'parkwood_'+(h||cur)+'_v278_cancelled';}
-function rkey(h){return 'parkwood_'+(h||cur)+'_v278_rooms';}
+function key(h){return 'parkwood_'+(h||cur)+'_v279';}
+function ukey(h){return 'parkwood_'+(h||cur)+'_v279_un';}
+function ckey(h){return 'parkwood_'+(h||cur)+'_v279_cancelled';}
+function rkey(h){return 'parkwood_'+(h||cur)+'_v279_rooms';}
 function load(h){try{return JSON.parse(localStorage.getItem(key(h))||'[]');}catch(e){return [];}}
 function loadUn(h){try{return JSON.parse(localStorage.getItem(ukey(h))||'[]');}catch(e){return [];}}
 function loadCan(h){try{return JSON.parse(localStorage.getItem(ckey(h))||'[]');}catch(e){return [];}}
 function saveAll(h,d,u,c){localStorage.setItem(key(h),JSON.stringify(d));localStorage.setItem(ukey(h),JSON.stringify(u));localStorage.setItem(ckey(h),JSON.stringify(c)); autoBackup();}
 function getTotalRooms(h){h=h||cur;let v=parseInt(localStorage.getItem(rkey(h))||'0',10);if(!v){v=20;localStorage.setItem(rkey(h),String(v));}return v;}
 function setTotalRooms(h,n){localStorage.setItem(rkey(h),String(n)); autoBackup();}
+function ensurePayments(r){
+  if(!r.payments || !r.payments.length){
+    r.payments=[{code:r.code||'',amount:r.amount||0,date:r.date||'—'}];
+  }
+  return r;
+}
 function buildBackupObject(){
-  let obj={version:'v27.8',date:new Date().toISOString(),hostels:{}};
+  let obj={version:'v27.9',date:new Date().toISOString(),hostels:{}};
   ['parkwood','oakville'].forEach(h=>{ obj.hostels[h]={active:load(h),unallocated:loadUn(h),cancelled:loadCan(h),totalRooms:getTotalRooms(h)}; });
   return obj;
 }
 function autoBackup(){
-  try{ let obj=buildBackupObject(); localStorage.setItem('parkwood_AUTO_BACKUP_v278',JSON.stringify(obj)); localStorage.setItem('parkwood_AUTO_BACKUP_DATE',new Date().toLocaleString('en-GB')); updateBackupStatus(); }catch(e){}
+  try{ let obj=buildBackupObject(); localStorage.setItem('parkwood_AUTO_BACKUP_v279',JSON.stringify(obj)); localStorage.setItem('parkwood_AUTO_BACKUP_DATE',new Date().toLocaleString('en-GB')); updateBackupStatus(); }catch(e){}
 }
 function updateBackupStatus(){
   let d=localStorage.getItem('parkwood_AUTO_BACKUP_DATE')||'No auto-backup yet';
@@ -218,14 +227,14 @@ function downloadBackup(){
   let obj=buildBackupObject();
   let blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
   let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Parkwood-Oakville-BACKUP_'+new Date().toISOString().slice(0,10)+'.json';a.click();
-  autoBackup(); alert('✅ Backup downloaded. Keep this file. You can Restore it on any phone.');
+  autoBackup(); alert('✅ Backup downloaded. Keep this file.');
 }
 function copyBackupText(){
   let txt=JSON.stringify(buildBackupObject());
   document.getElementById('backupText').value=txt;
   document.getElementById('backupText').select();
   try{document.execCommand('copy');}catch(e){}
-  alert('✅ Backup text copied. Paste it in WhatsApp to yourself, or in the Restore box on another phone.');
+  alert('✅ Backup text copied.');
 }
 function restoreBackup(){
   let f=document.getElementById('restoreFile').files[0];
@@ -235,7 +244,7 @@ function restoreBackup(){
   r.readAsText(f);
 }
 function restoreAutoBackup(){
-  let s=localStorage.getItem('parkwood_AUTO_BACKUP_v278')||localStorage.getItem('parkwood_AUTO_BACKUP_v277')||localStorage.getItem('parkwood_AUTO_BACKUP_v275');
+  let s=localStorage.getItem('parkwood_AUTO_BACKUP_v279')||localStorage.getItem('parkwood_AUTO_BACKUP_v278')||localStorage.getItem('parkwood_AUTO_BACKUP_v277');
   if(!s) return alert('No auto-backup on this phone/browser. Use Download Backup file instead.');
   try{applyBackup(JSON.parse(s));}catch(e){alert('❌ Auto-backup is damaged');}
 }
@@ -244,7 +253,8 @@ function applyBackup(obj){
   if(!confirm('Restore this backup? It will REPLACE current data in BOTH hostels.\nBackup date: '+(obj.date||'unknown'))) return;
   ['parkwood','oakville'].forEach(h=>{
     if(obj.hostels[h]){
-      localStorage.setItem(key(h),JSON.stringify(obj.hostels[h].active||[]));
+      let act=(obj.hostels[h].active||[]).map(r=>ensurePayments(r));
+      localStorage.setItem(key(h),JSON.stringify(act));
       localStorage.setItem(ukey(h),JSON.stringify(obj.hostels[h].unallocated||[]));
       localStorage.setItem(ckey(h),JSON.stringify(obj.hostels[h].cancelled||[]));
       if(obj.hostels[h].totalRooms) localStorage.setItem(rkey(h),String(obj.hostels[h].totalRooms));
@@ -252,34 +262,37 @@ function applyBackup(obj){
   });
   data=load(cur); un=loadUn(cur); cancelled=loadCan(cur);
   autoBackup(); render();
-  document.getElementById('restoreMsg').innerHTML='✅ Restored! Parkwood: '+load('parkwood').length+' | Oakville: '+load('oakville').length+' - Go to Admin to check.';
+  document.getElementById('restoreMsg').innerHTML='✅ Restored! Parkwood: '+load('parkwood').length+' | Oakville: '+load('oakville').length;
   alert('✅ Restored! Parkwood: '+load('parkwood').length+' | Oakville: '+load('oakville').length);
 }
 ['parkwood','oakville'].forEach(h=>{
   if(!load(h).length){
-    let old=JSON.parse(localStorage.getItem('parkwood_'+h+'_v277')||localStorage.getItem('parkwood_'+h+'_v275')||localStorage.getItem('parkwood_'+h+'_v274')||localStorage.getItem('parkwood_'+h+'_v273')||'[]');
+    let old=JSON.parse(localStorage.getItem('parkwood_'+h+'_v278')||localStorage.getItem('parkwood_'+h+'_v277')||localStorage.getItem('parkwood_'+h+'_v275')||localStorage.getItem('parkwood_'+h+'_v274')||'[]');
     if(!old.length && h=='parkwood') old=JSON.parse(localStorage.getItem('parkwood_v263')||'[]');
-    if(old.length){ old.forEach(r=>{ if(!r.totalDue) r.totalDue=22500; if(!r.tenantType) r.tenantType='Old'; if(!r.roomType) r.roomType='Single'; if(!r.period) r.period='Normal'; }); localStorage.setItem(key(h),JSON.stringify(old)); }
+    if(old.length){ old.forEach(r=>{ if(!r.totalDue) r.totalDue=22500; if(!r.tenantType) r.tenantType='Old'; if(!r.roomType) r.roomType='Single'; if(!r.period) r.period='Normal'; ensurePayments(r); }); localStorage.setItem(key(h),JSON.stringify(old)); }
+  } else {
+    let d=load(h); let changed=false; d.forEach(r=>{ if(!r.payments){ ensurePayments(r); changed=true; } }); if(changed) localStorage.setItem(key(h),JSON.stringify(d));
   }
   if(!loadUn(h).length){
-    let oldU=JSON.parse(localStorage.getItem('parkwood_'+h+'_v277_un')||localStorage.getItem('parkwood_'+h+'_v275_un')||'[]');
+    let oldU=JSON.parse(localStorage.getItem('parkwood_'+h+'_v278_un')||localStorage.getItem('parkwood_'+h+'_v277_un')||'[]');
     if(oldU.length) localStorage.setItem(ukey(h),JSON.stringify(oldU));
   }
   if(!loadCan(h).length){
-    let oldC=JSON.parse(localStorage.getItem('parkwood_'+h+'_v277_cancelled')||localStorage.getItem('parkwood_'+h+'_v275_cancelled')||'[]');
+    let oldC=JSON.parse(localStorage.getItem('parkwood_'+h+'_v278_cancelled')||localStorage.getItem('parkwood_'+h+'_v277_cancelled')||'[]');
     if(oldC.length) localStorage.setItem(ckey(h),JSON.stringify(oldC));
   }
   if(!localStorage.getItem(rkey(h))){
-    let oldR=localStorage.getItem('parkwood_'+h+'_v277_rooms')||localStorage.getItem('parkwood_'+h+'_v275_rooms')||'20';
+    let oldR=localStorage.getItem('parkwood_'+h+'_v278_rooms')||localStorage.getItem('parkwood_'+h+'_v277_rooms')||'20';
     localStorage.setItem(rkey(h),oldR);
   }
 });
 if(!load('parkwood').length && !load('oakville').length){
-  let seed=[{name:'Penuel nyaanga peter',phone:'',room:'009',id:'',code:'UHOBY493ML',amount:22500,totalDue:21000,tenantType:'Old',roomType:'Single',period:'Jan2027',date:'—',bal:0,status:'Paid Full'}];
+  let seed=[{name:'Penuel nyaanga peter',phone:'',room:'009',id:'',code:'UHOBY493ML',amount:22500,totalDue:21000,tenantType:'Old',roomType:'Single',period:'Jan2027',date:'—',bal:0,status:'Paid Full',payments:[{code:'UHOBY493ML',amount:22500,date:'—'}]}];
   localStorage.setItem(key('parkwood'),JSON.stringify(seed));
   localStorage.setItem(key('oakville'),JSON.stringify(JSON.parse(JSON.stringify(seed))));
 }
 let data=load(cur); let un=loadUn(cur); let cancelled=loadCan(cur);
+let currentStatement='';
 function isTest(r){let s=(r.name+' '+r.code+' '+(r.phone||'')+' '+(r.id||'')).toLowerCase();return s.includes('test')||r.code=='UHOBY493ML'||r.name.toLowerCase().trim()=='test';}
 function isPenuel(r){return (r.name||'').toLowerCase().includes('penuel');}
 function switchHostel(v){cur=v;localStorage.setItem('parkwood_cur',v);data=load(cur);un=loadUn(cur);cancelled=loadCan(cur);document.getElementById('hostelSelect').value=v;document.getElementById('hostelTitle').innerText=H().name;document.getElementById('paybillLine').innerText=`Paybill ${H().paybill} | Acc ${H().account} | ${H().name}`;document.querySelectorAll('.hname').forEach(e=>e.innerText=H().name);render();}
@@ -291,7 +304,7 @@ function findDuplicateCode(code){
   code=(code||'').toUpperCase().trim();
   if(!code) return null;
   for(let h of ['parkwood','oakville']){
-    for(let r of load(h)){ if((r.code||'').toUpperCase()===code) return {where:'Active '+HOSTELS[h].name, who:r.name+' Room '+r.room}; }
+    for(let r of load(h)){ if((r.code||'').toUpperCase()===code) return {where:'Active '+HOSTELS[h].name, who:r.name+' Room '+r.room}; if((r.payments||[]).some(p=>(p.code||'').toUpperCase()===code)) return {where:'Active '+HOSTELS[h].name+' (Instalment)', who:r.name+' Room '+r.room}; }
     for(let r of loadCan(h)){ if((r.code||'').toUpperCase()===code) return {where:'Cancelled '+HOSTELS[h].name, who:r.name+' Room '+r.room}; }
     for(let r of loadUn(h)){ if((r.code||'').toUpperCase()===code) return {where:'Unallocated '+HOSTELS[h].name, who:(r.name||'Unknown')+' Room '+(r.room||'?')}; }
   }
@@ -341,4 +354,80 @@ function savePay(){
   if(dup) return alert('❌ DUPLICATE CODE! '+code+' already used!\n'+dup.where+' - '+dup.who+'\nCannot use same payment twice.');
   let p=parseSms(sms); let isParkwoodMsg=p.isParkwoodMsg, isOakvilleMsg=p.isOakvilleMsg;
   if(cur==='parkwood' && isOakvilleMsg && !isParkwoodMsg){ un.push({code,amount,date:dateShow,sms,name,phone,room,totalDue,tenantType,roomType,period});localStorage.setItem(ukey(),JSON.stringify(un));autoBackup();document.getElementById('payMsg').innerHTML='⚠️ Oakville Till (0766374370) - Saved to Unallocated in Parkwood. Switch to Oakville and Move it.';render();return; }
-  if(cur==='oakville' && isParkwoodMsg && !isOakvilleMsg){ un.push({code,amount,date:dateShow,sms,name,phone,room,totalDue,tenantType,roomType,period});localStorage.setItem(ukey(),JSON.stringify(un));autoBackup();document.getElementById('payMsg').innerHTML='⚠️ Parkwood Account (589001) - Saved to Unallocated in Oakville.
+  if(cur==='oakville' && isParkwoodMsg && !isOakvilleMsg){ un.push({code,amount,date:dateShow,sms,name,phone,room,totalDue,tenantType,roomType,period});localStorage.setItem(ukey(),JSON.stringify(un));autoBackup();document.getElementById('payMsg').innerHTML='⚠️ Parkwood Account (589001) - Saved to Unallocated in Oakville. Switch to Parkwood and Move it.';render();return; }
+  let bal=totalDue-amount;let status=bal<=0?'Paid Full':'Partial';
+  let ex=data.find(d=>d.room==room&&d.name.toLowerCase()==name.toLowerCase());
+  if(ex){
+    ensurePayments(ex);
+    ex.payments.push({code,amount,date:dateShow});
+    ex.amount+=amount;ex.totalDue=totalDue;ex.tenantType=tenantType;ex.roomType=roomType;ex.period=period;ex.bal=totalDue-ex.amount;ex.status=ex.bal<=0?'Paid Full':'Partial';ex.date=dateShow;ex.code=code;ex.phone=phone;ex.id=id;
+  } else {
+    data.push({name,phone,room,id,code,amount,date:dateShow,bal:totalDue-amount,status:totalDue-amount<=0?'Paid Full':'Partial',totalDue,tenantType,roomType,period,payments:[{code,amount,date:dateShow}]});
+  }
+  localStorage.setItem(key(),JSON.stringify(data));autoBackup();
+  let instCount=(ex?ex.payments.length:1);
+  document.getElementById('payMsg').innerHTML='✅ SAVED Instalment '+instCount+': '+period+' - Room '+room+' - '+name+' - Paid '+amount.toLocaleString()+' - Total Paid '+(ex?ex.amount:amount).toLocaleString()+' - Bal '+(totalDue-(ex?ex.amount:amount)).toLocaleString()+' - '+code;
+  document.getElementById('tRoom').value='';document.getElementById('tName').value='';document.getElementById('tId').value='';document.getElementById('tPhone').value='';document.getElementById('tAmount').value='';document.getElementById('tCode').value='';document.getElementById('tDate').value='';document.getElementById('tSms').value='';document.getElementById('tBalPreview').value='';render();
+}
+function buildStatement(r){
+  ensurePayments(r);
+  let txt=`📄 STATEMENT - ${H().name}\n`;
+  txt+=`Tenant: ${r.name}\nRoom: ${r.room} | ${r.tenantType||'Old'} ${r.roomType||'Single'} | Period: ${r.period||'Jan2027'}\nPhone: ${r.phone||'-'} | ID: ${r.id||'-'}\nPaybill: ${H().paybill} Acc: ${H().account}\n`;
+  txt+=`--------------------------------\n`;
+  txt+=`Total Due: KES ${(r.totalDue||21000).toLocaleString()}\n\n`;
+  txt+=`PAYMENTS (${r.payments.length} instalment${r.payments.length>1?'s':''}):\n`;
+  r.payments.forEach((p,i)=>{ txt+=`${i+1}. KES ${p.amount.toLocaleString()} | Code ${p.code} | ${p.date}\n`; });
+  txt+=`--------------------------------\n`;
+  txt+=`Total Paid: KES ${r.amount.toLocaleString()}\nBalance: KES ${r.bal}\nStatus: ${r.status}\n`;
+  txt+=`--------------------------------\nThank you.`;
+  return txt;
+}
+function viewStatement(i){
+  let r=data[i];
+  currentStatement=buildStatement(r);
+  show('report');
+  document.getElementById('statementBox').style.display='block';
+  document.getElementById('statementOut').textContent=currentStatement;
+  document.getElementById('reportOut').textContent=currentStatement;
+  window.scrollTo(0,0);
+}
+function sendStatementWhatsApp(){
+  if(!currentStatement) return alert('Open a Statement first');
+  window.open('https://wa.me/?text='+encodeURIComponent(currentStatement),'_blank');
+}
+function cancelPay(i){let r=data[i];let reason=prompt(`Cancel ${r.name} Room ${r.room} - ${r.code} ?\nRoom ${r.room} will stay EMPTY.`,'Booking cancelled');if(reason===null)return;if(!confirm(`Cancel ${r.name} Room ${r.room}?`))return;cancelled.push({...r,cancelReason:reason||'Cancelled',cancelDate:new Date().toLocaleString('en-GB')});data.splice(i,1);localStorage.setItem(key(),JSON.stringify(data));localStorage.setItem(ckey(),JSON.stringify(cancelled));autoBackup();render();alert('✅ Cancelled: '+r.name+' - Room '+r.room+' now EMPTY');}
+function cancelTestRecordsThis(){let tests=data.filter(isTest);if(!tests.length)return alert('No test records');if(!confirm(`Cancel ${tests.length} test(s)?`))return;tests.forEach(t=>cancelled.push({...t,cancelReason:'Test record',cancelDate:new Date().toLocaleString('en-GB')}));data=data.filter(r=>!isTest(r));localStorage.setItem(key(),JSON.stringify(data));localStorage.setItem(ckey(),JSON.stringify(cancelled));autoBackup();render();alert('✅ Cancelled '+tests.length);}
+function cancelTestRecordsBoth(){let total=0;['parkwood','oakville'].forEach(h=>{let d=load(h);let c=loadCan(h);let u=loadUn(h);let tests=d.filter(isTest);let testsUn=u.filter(isTest);if(tests.length||testsUn.length){tests.forEach(t=>c.push({...t,cancelReason:'Test - Both',cancelDate:new Date().toLocaleString('en-GB')}));testsUn.forEach(t=>c.push({...t,cancelReason:'Test - Unallocated',cancelDate:new Date().toLocaleString('en-GB')}));d=d.filter(r=>!isTest(r));u=u.filter(r=>!isTest(r));saveAll(h,d,u,c);total+=tests.length+testsUn.length;}});data=load(cur);un=loadUn(cur);cancelled=loadCan(cur);if(!total)return alert('No test records in BOTH');render();alert('✅ Cancelled '+total+' in BOTH');}
+function cancelPenuelBoth(){if(!confirm('Cancel Penuel in BOTH? Room 009 becomes EMPTY.'))return;let total=0;['parkwood','oakville'].forEach(h=>{let d=load(h);let c=loadCan(h);let u=loadUn(h);let found=d.filter(isPenuel);let foundUn=u.filter(isPenuel);found.forEach(t=>c.push({...t,cancelReason:'Cancelled - Both',cancelDate:new Date().toLocaleString('en-GB')}));foundUn.forEach(t=>c.push({...t,cancelReason:'Cancelled - Unallocated Both',cancelDate:new Date().toLocaleString('en-GB')}));d=d.filter(r=>!isPenuel(r));u=u.filter(r=>!isPenuel(r));saveAll(h,d,u,c);total+=found.length+foundUn.length;});data=load(cur);un=loadUn(cur);cancelled=loadCan(cur);if(!total)return alert('Penuel not found');render();alert('✅ Cancelled Penuel in BOTH ('+total+')');}
+function clearAllBoth(){if(!confirm('⚠️ Clear ALL Tenants in BOTH? Rooms will stay.'))return;if(!confirm('Are you SURE?'))return;['parkwood','oakville'].forEach(h=>{localStorage.setItem(key(h),JSON.stringify([]));});data=[];autoBackup();render();alert('Cleared tenants in BOTH. Rooms still there.');}
+function restoreCancelled(i){let r=cancelled[i];if(!confirm(`Restore ${r.name} Room ${r.room}?`))return;data.push({name:r.name,phone:r.phone,room:r.room,id:r.id||'',code:r.code,amount:r.amount,date:r.date,bal:r.bal,status:r.status,totalDue:r.totalDue||21000,tenantType:r.tenantType||'Old',roomType:r.roomType||'Single',period:r.period||'Jan2027',payments:r.payments||[{code:r.code,amount:r.amount,date:r.date}]});cancelled.splice(i,1);localStorage.setItem(key(),JSON.stringify(data));localStorage.setItem(ckey(),JSON.stringify(cancelled));autoBackup();render();}
+function deleteCancelled(i){if(!confirm('Permanently delete this cancelled record? Room will stay.'))return;cancelled.splice(i,1);localStorage.setItem(ckey(),JSON.stringify(cancelled));autoBackup();render();}
+function clearCancelled(){if(confirm('Clear all Cancelled in '+H().name+'?')){cancelled=[];localStorage.setItem(ckey(),JSON.stringify(cancelled));autoBackup();render();}}
+function clearCancelledBoth(){if(confirm('Clear ALL Cancelled in BOTH?')){['parkwood','oakville'].forEach(h=>localStorage.setItem(ckey(h),JSON.stringify([])));cancelled=[];autoBackup();render();alert('Cleared Cancelled in BOTH');}}
+function moveUnallocated(i){let u=un[i];let name=prompt('Tenant Name for '+u.code+' ?',u.name||'');if(!name)return;let room=prompt('Room ?',u.room||'001');if(!room)return;let per=prompt('Period? Jan2027 or Normal',u.period||'Jan2027')||'Jan2027'; let tt=prompt('New or Old?',u.tenantType||'Old')||'Old'; let rt=prompt('Single or Double?',u.roomType||'Single')||'Single'; let totalDue=getTotalDue(tt,rt,per); let bal=totalDue-u.amount;let status=bal<=0?'Paid Full':'Partial';data.push({name,phone:u.phone||'',room:room.padStart(3,'0'),id:'',code:u.code,amount:u.amount,date:u.date,bal,status,totalDue,tenantType:tt,roomType:rt,period:per,payments:[{code:u.code,amount:u.amount,date:u.date}]});un.splice(i,1);localStorage.setItem(key(),JSON.stringify(data));localStorage.setItem(ukey(),JSON.stringify(un));autoBackup();render();alert('Moved to Admin - Total Due '+totalDue);}
+function deleteUn(i){if(!confirm('Delete this unallocated?'))return;un.splice(i,1);localStorage.setItem(ukey(),JSON.stringify(un));autoBackup();render();}
+function render(){
+  let q=(document.getElementById('adminSearch')?.value||'').toLowerCase();let total=data.reduce((s,r)=>s+r.amount,0);let totalRooms=getTotalRooms(cur);
+  document.getElementById('statCount').innerText=data.length;document.getElementById('statTotal').innerText=total.toLocaleString();document.getElementById('statCancel').innerText=cancelled.length;
+  document.getElementById('roomsCount').innerText=totalRooms+' Rooms (001-'+String(totalRooms).padStart(3,'0')+')';document.getElementById('currentRooms').innerText=totalRooms;document.getElementById('lastRoom').innerText=String(totalRooms).padStart(3,'0');
+  document.getElementById('topRooms').innerText=`${H().name}: ${totalRooms} Rooms | Parkwood: ${getTotalRooms('parkwood')} | Oakville: ${getTotalRooms('oakville')}`;
+  document.querySelectorAll('.roomRange').forEach(e=>e.innerText=`001 - ${String(totalRooms).padStart(3,'0')}`);document.querySelectorAll('.adminRooms').forEach(e=>e.innerText=`${totalRooms} Rooms`);document.getElementById('tRoom').max=totalRooms;
+  let hb=document.getElementById('adminBody');hb.innerHTML='';let filtered=data.filter(r=>(r.name+' '+r.room+' '+r.code+' '+(r.phone||'')).toLowerCase().includes(q));
+  filtered.forEach(r=>{let idx=data.indexOf(r);let pc=(r.payments||[]).length;hb.innerHTML+=`<tr><td>${r.room}</td><td>${r.name}</td><td>${r.period||'Jan2027'}</td><td>${r.tenantType||'Old'} ${r.roomType||'Single'}</td><td>${r.id||''}</td><td>${r.phone||''}</td><td><b>${r.code}</b></td><td>${r.amount.toLocaleString()}</td><td>${(r.totalDue||21000).toLocaleString()}</td><td>${r.date}</td><td>${r.bal}</td><td>${r.status}</td><td><b>${pc} x</b></td><td><button onclick="viewStatement(${idx})" style="background:#007bff;padding:8px">📄 Statement</button></td><td><button onclick="cancelPay(${idx})" style="background:#c00;padding:8px">❌ Cancel</button></td></tr>`;});
+  if(!filtered.length)hb.innerHTML='<tr><td colspan=15>No active payments</td></tr>';
+  let cb=document.getElementById('cancelBody');cb.innerHTML='';cancelled.forEach((r,i)=>{cb.innerHTML+=`<tr><td>${r.room}</td><td>${r.name}</td><td><b>${r.code}</b></td><td>${r.amount.toLocaleString()}</td><td>${r.cancelDate}</td><td>${r.cancelReason}</td><td><button onclick="restoreCancelled(${i})" style="padding:6px;background:#007bff">Restore</button> <button onclick="deleteCancelled(${i})" style="padding:6px;background:#c00">Delete</button></td></tr>`;});
+  if(!cancelled.length)cb.innerHTML='<tr><td colspan=7>No cancelled bookings</td></tr>';
+  let ub=document.getElementById('unBody');ub.innerHTML='';un.forEach((r,i)=>{ub.innerHTML+=`<tr><td><b>${r.code}</b></td><td>${r.amount.toLocaleString()}</td><td>${r.date}</td><td style="font-size:11px">${r.sms}</td><td><button onclick="moveUnallocated(${i})" style="padding:6px;background:#007bff">Move → Admin</button> <button onclick="deleteUn(${i})" style="padding:6px;background:#c00">X</button></td></tr>`;});
+  if(!un.length)ub.innerHTML='<tr><td colspan=5>No unallocated</td></tr>';
+  let rc=document.getElementById('roomsCancelled');rc.innerHTML=cancelled.length?cancelled.map(c=>`👋 ${c.name} - Room ${c.room} - ${c.cancelDate}`).join('<br>'):'None yet.';
+  let rl=document.getElementById('roomsList');rl.innerHTML='';for(let i=1;i<=totalRooms;i++){let rn=String(i).padStart(3,'0');let tenants=data.filter(d=>d.room==rn);if(tenants.length){rl.innerHTML+=`<div class="room"><span>${rn}</span><span><b>🟡 ${tenants.length} PERSON</b></span><span>${tenants.map(t=>t.name+' ('+(t.tenantType||'')+' '+(t.roomType||'')+')').join(', ')}</span></div>`;}else{rl.innerHTML+=`<div class="room"><span>${rn}</span><span>🟢 EMPTY</span><span>-</span></div>`;}}
+  updateBackupStatus();
+}
+function exportCSV(){let rows=[['Hostel','Paybill','Room','Name','Period','TenantType','RoomType','TotalDue','ID','Phone','Code','Amount','Date','Bal','Status','Instalments','PaymentsDetail']];data.forEach(r=>rows.push([H().name,H().paybill,r.room,r.name,r.period||'',r.tenantType||'',r.roomType||'',r.totalDue||21000,r.id||'',r.phone||'',r.code,r.amount,r.date,r.bal,r.status,(r.payments||[]).length,(r.payments||[]).map(p=>p.amount+'|'+p.code+'|'+p.date).join('; ')]));let csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');let b=new Blob(['\uFEFF'+csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=H().name+'_'+new Date().toISOString().slice(0,10)+'.csv';a.click();}
+function exportCSVBoth(){let rows=[['Hostel','Paybill','Room','Name','Period','TenantType','RoomType','TotalDue','ID','Phone','Code','Amount','Date','Bal','Status','Instalments','PaymentsDetail']];['parkwood','oakville'].forEach(k=>{load(k).forEach(r=>rows.push([HOSTELS[k].name,HOSTELS[k].paybill,r.room,r.name,r.period||'',r.tenantType||'',r.roomType||'',r.totalDue||21000,r.id||'',r.phone||'',r.code,r.amount,r.date,r.bal,r.status,(r.payments||[]).length,(r.payments||[]).map(p=>p.amount+'|'+p.code+'|'+p.date).join('; ')]));});let csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');let b=new Blob(['\uFEFF'+csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='BOTH_Hostels_'+new Date().toISOString().slice(0,10)+'.csv';a.click();}
+function genReport(all){let allData=[];let total=0;if(all){Object.keys(HOSTELS).forEach(k=>{let d=load(k);d.forEach(r=>allData.push({...r,hostel:HOSTELS[k].name}));});}else{allData=data.map(r=>({...r,hostel:H().name}));}total=allData.reduce((s,r)=>s+r.amount,0);let txt=`${all?'ALL HOSTELS':' '+H().name.toUpperCase()} - LANDLORD REPORT\nBoss: ${document.getElementById('rName').value} ${document.getElementById('rPhone').value}\nPeriod: ${document.getElementById('rPeriod').value}\nPaybill: ${H().paybill} Acc: ${H().account}\nActive: ${allData.length} | Total Rooms: ${getTotalRooms(cur)} | Cancelled: ${cancelled.length}\nTotal Collected: KES ${total.toLocaleString()}\n\n`;allData.forEach(r=>{txt+=`Room ${r.room} | ${r.name} | ${r.period||''} ${r.tenantType||''} ${r.roomType||''} | Total Due ${(r.totalDue||21000).toLocaleString()} | ${r.code} | KES ${r.amount.toLocaleString()} | Bal ${r.bal} | ${r.date} | ${r.status} | ${r.hostel} | Instalments ${(r.payments||[]).length}\n`;});document.getElementById('reportOut').textContent=txt;}
+function sendWhatsApp(){let txt=document.getElementById('reportOut').textContent||'Parkwood Report';window.open('https://wa.me/254790232897?text='+encodeURIComponent(txt),'_blank');}
+document.getElementById('hostelSelect').value=cur;document.getElementById('hostelTitle').innerText=H().name;document.getElementById('paybillLine').innerText=`Paybill ${H().paybill} | Acc ${H().account} | ${H().name}`;document.querySelectorAll('.hname').forEach(e=>e.innerText=H().name);render();autoBackup();updateTotalDue();
+</script>
+</body>
+</html>
