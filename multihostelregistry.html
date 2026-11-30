@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MULTI-HOSTEL | © Penuel Peter</title>
+<style>
+body{font-family:Arial;padding:12px;background:#eef2f7;margin:0}
+.frame{max-width:560px;margin:auto;padding:8px;background:#000;border-radius:18px}
+.frame-top,.frame-bottom{height:10px;border-radius:6px;overflow:hidden;display:flex}
+.frame-top div,.frame-bottom div{flex:1}
+.black{background:#000}.red{background:#922529}.green{background:#00843D}.white{background:#fff}
+.watermark{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:95%;max-width:500px;opacity:0.10;pointer-events:none;z-index:0}
+.watermark img{width:100%;display:block}
+.box{background:#fff;padding:0;border-radius:12px;max-width:540px;margin:8px auto;position:relative;z-index:1;border:3px solid #000;overflow:hidden}
+.header{background:#000;color:#fff;text-align:center;padding:0 0 12px}
+.header-top{background:#922529;color:#fff;font-size:11px;letter-spacing:2px;padding:6px;font-weight:bold}
+.header-flag{font-size:42px;margin:8px 0 0}
+.header-title{font-size:26px;line-height:1.1;font-weight:900;margin:4px 0}
+.header-title span{color:#FFD700}
+.header-sub{font-size:13px;color:#FFD700;font-weight:bold;letter-spacing:1px;margin:4px 0}
+.header-hostels{background:#fff;color:#000;display:inline-block;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:bold;margin:6px 0}
+.header-contact{background:#00843D;color:#fff;font-size:12px;padding:6px;margin:10px 14px 0;border-radius:8px}
+.header-stripe{display:flex;height:8px;margin-top:12px}
+.bodyPad{padding:16px}
+.hostel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.hostel-btn{padding:18px 8px;border:3px solid #ccc;border-radius:14px;font-size:16px;font-weight:bold;background:#f5f5f5;color:#333}
+.hostel-btn.active{background:#1565c0;color:#fff;border-color:#0d47a1}
+#hostelInfo{text-align:center;padding:10px;border-radius:8px;font-weight:bold;background:#fff3e0}
+label{font-weight:bold;font-size:14px;color:#000}
+input,select{width:100%;padding:13px;margin:6px 0 12px;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box;background:#fff;color:#000}
+button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;font-size:17px;font-weight:bold;color:#fff}
+.reg{background:#25D366} .adminBtn{background:#333} .addHostel{background:#6a1b9a} .changeRoomBtn{background:#ff8f00} .changeRoomBtn2{background:#1565c0} .clearBtn2{background:#795548}
+.status-row,.tenant-row,.gender-row{display:flex;gap:10px;margin:12px 0}
+.status-btn,.tenant-btn,.gender-btn{flex:1;padding:14px;border:3px solid #ccc;border-radius:10px;font-size:14px;font-weight:bold;background:#f5f5f5;color:#333}
+.status-btn.active{border-color:#1565c0;background:#e3f2fd;color:#0d47a1}
+.tenant-btn.active{border-color:#2e7d32;background:#e8f5e9;color:#1b5e20}
+.gender-btn.active-male{background:#1565c0;color:#fff;border-color:#1565c0}
+.gender-btn.active-female{background:#c2185b;color:#fff;border-color:#c2185b}
+.card{border:1px solid #ddd;padding:10px;border-radius:10px;margin:8px 0;background:#fafafa;color:#000}
+.card.cleared{background:#efebe9;border-color:#795548}
+.approve{background:#2e7d32} .reject{background:#c62828} .edit{background:#ff8f00} .small{padding:8px;font-size:13px}
+.viewBtn{background:#1565c0} .whatsBtn{background:#25D366} .printBtn2{background:#ff8f00}
+.changePin{background:#6a1b9a}
+.copyright{text-align:center;font-size:12px;color:#333;border-top:2px solid #000;margin-top:14px;padding-top:10px;line-height:1.5}
+.reportBox{background:#f0f4ff;border:2px solid #1565c0;border-radius:12px;padding:12px;margin:10px 0}
+.reportGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.reportCard{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px;text-align:center}
+.reportCard b{font-size:22px;display:block}
+.reportBtn{background:#1565c0} .downloadBtn{background:#00843D} .printBtn{background:#ff8f00}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{border:1px solid #ccc;padding:6px;text-align:left} th{background:#000;color:#fff}
+.hostelReport{border-radius:12px;padding:12px;margin:10px 0;background:#fff;border:2px solid #1565c0}
+.reportTab{flex:1;padding:11px;border:3px solid #ccc;border-radius:10px;font-weight:bold;background:#f5f5f5;color:#333;font-size:13px}
+.reportTab.active{background:#000;color:#fff}
+.pin-row{display:flex;gap:8px} .pin-row input{flex:1} .pin-row button{width:70px;background:#666;font-size:13px}
+.hideKey{background:#999;font-size:13px;padding:10px}
+.hostelManage{border:2px dashed #6a1b9a;padding:12px;border-radius:12px;margin:10px 0;background:#faf5ff}
+.roomManage{border:2px dashed #00843D;padding:12px;border-radius:12px;margin:10px 0;background:#e8f5e9}
+.clearBox{border:2px dashed #795548;padding:12px;border-radius:12px;margin:10px 0;background:#efebe9}
+.viewModal,.changeModal,.clearModal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:9999;display:none;overflow-y:auto;padding:12px}
+.viewCard{background:#fff;max-width:520px;margin:20px auto;border-radius:16px;overflow:hidden;border:4px solid #000}
+.viewHeader{background:#000;color:#fff;padding:14px;text-align:center}
+.viewHeader h2{margin:0;font-size:19px}
+.viewBody{padding:14px}
+.viewRow{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;font-size:14px}
+.statusBadge{padding:4px 10px;border-radius:20px;color:#fff;font-size:12px;font-weight:bold}
+.searchBox{background:#fff3e0;border:3px solid #ff8f00;border-radius:14px;padding:12px;margin:10px 0}
+.searchBox input{border:2px solid #ff8f00;font-size:17px;padding:14px}
+.searchBtns{display:flex;gap:6px;flex-wrap:wrap}
+.searchBtns button{flex:1;padding:10px;font-size:13px;background:#ff8f00}
+.searchBtns button.active{background:#000}
+.clearBtn{background:#666 !important}
+.roomRow{display:flex;gap:6px;align-items:center;background:#fff;padding:8px;border-radius:8px;margin:6px 0;border:1px solid #ddd}
+.roomRow b{flex:1} .roomRow button{width:70px;padding:8px;font-size:12px}
+.changeBox{background:#fff3e0;border:3px solid #ff8f00;border-radius:14px;padding:14px;margin:12px 0}
+.changeBox2{background:#e3f2fd;border:2px solid #1565c0;border-radius:12px;padding:12px;margin:10px 0}
+.reasonBtn{flex:1;padding:12px;font-size:13px;background:#f5f5f5;color:#333;border:3px solid #ccc;border-radius:10px}
+.reasonBtn.active{background:#795548;color:#fff;border-color:#4e342e}
+</style></head><body>
+<div class="watermark"><img src="https://flagcdn.com/w640/ke.png"></div>
+<div class="frame">
+<div class="frame-top"><div class="black"></div><div class="red"></div><div class="white"></div><div class="green"></div></div>
+<div class="box">
+<div class="header">
+<div class="header-top">🇰🇪 REPUBLIC OF KENYA • EST. 2026 🇰🇪</div>
+<div class="header-flag">🇰🇪</div>
+<div class="header-title">🏠 MULTI-HOSTEL<br><span>REGISTRATION FORM</span></div>
+<div class="header-sub">⭐ PENUEL PETER ⭐</div>
+<div class="header-hostels" id="headerHostels">🏠 PARKWOOD • 🏠 OAKVILLE</div>
+<div class="header-contact">📞 0768683797 | 💳 Paybill: 516600 | ✅ TRUSTED</div>
+<div class="header-stripe"><div style="background:#000;flex:1"></div><div style="background:#922529;flex:1"></div><div style="background:#fff;flex:1"></div><div style="background:#00843D;flex:1"></div><div style="background:#FFD700;flex:1"></div></div>
+</div>
+<div class="bodyPad">
+<button class="adminBtn" onclick="showAdmin()">🔐 ADMIN PANEL</button>
+<div id="studentForm">
+<label>0. Choose Hostel</label><div id="hostelButtons" class="hostel-grid"></div><div id="hostelInfo"></div>
+<label>1. Are You Old or New?</label><div class="tenant-row">
+<button type="button" id="btnNew" class="tenant-btn active" onclick="chooseTenant('New')">✨ NEW</button>
+<button type="button" id="btnOld" class="tenant-btn" onclick="chooseTenant('Old')">🔁 OLD</button></div>
+<label>2. Room No</label><select id="room"></select>
+<label>3. Room Status</label><div class="status-row">
+<button type="button" id="btnSingle" class="status-btn active" onclick="chooseStatus('Single')">🛏️ SINGLE</button>
+<button type="button" id="btnDouble" class="status-btn" onclick="chooseStatus('Double')">🛏️🛏️ DOUBLE</button></div>
+<label>4. Full Names</label><input id="name" placeholder="e.g JOHN OTIENO">
+<label>5. ID NO</label><input id="idno" placeholder="12345678" type="number">
+<label>6. Registration No</label><input id="regno" placeholder="RGM / 001 / 2024">
+<label>7. Phone No</label><input id="phone" placeholder="0768683797" type="tel">
+<label>8. YOS</label><select id="yos"><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option></select>
+<label>9. School Of</label><input id="school" placeholder="School of Business">
+<label>10. Gender</label><div class="gender-row">
+<button type="button" id="btnMale" class="gender-btn active-male" onclick="chooseGender('Male')">👨 MALE</button>
+<button type="button" id="btnFemale" class="gender-btn" onclick="chooseGender('Female')">👩 FEMALE</button></div>
+<label>11. Parent / Guardian</label><input id="emergency" placeholder="Parent Phone" type="tel">
+<button class="reg" onclick="save()">REGISTER - SEND FOR APPROVAL ✅</button>
+<button class="changeRoomBtn" onclick="openChangeRoom()">🔄 ALREADY REGISTERED? CHANGE MY ROOM</button>
+<button class="clearBtn2" onclick="openClearStudent()">📦 FINISHED / MOVING OUT? CLEAR MY RECORD</button>
+<p style="font-size:12px">Finished school or moving away? Tap above to clear your room for the next student.</p>
+<div id="msg" style="text-align:center;font-weight:bold"></div>
+<div class="copyright"><b>© 2026 Penuel Peter - Multi-Hostel 🇰🇪</b><br>All Rights Reserved. Owner: Penuel Peter | 0768683797</div>
+</div>
+
+<div id="adminPanel" style="display:none">
+<h2 style="text-align:center">🔐 ADMIN PANEL</h2>
+<div id="loginBox" style="background:#fff3e0;border:2px solid #ff8f00;border-radius:12px;padding:12px">
+<label>👉 Enter Admin PIN</label>
+<div class="pin-row"><input id="pin" type="password" placeholder="Enter PIN"><button type="button" onclick="togglePin()">👁️ SHOW</button></div>
+<button class="adminBtn" onclick="loginAdmin()">LOGIN ✅</button>
+<button class="hideKey" onclick="hideKeyboard()">⬇️ HIDE KEYBOARD</button>
+<p style="font-size:12px">Forgot PIN? Contact Owner: <b>Penuel Peter - 0768683797</b></p>
+</div>
+<div id="adminContent" style="display:none">
+<button class="changePin" onclick="changePin()">🔑 CHANGE PIN</button>
+
+<div style="display:flex;gap:6px">
+<button style="background:#ff8f00;flex:1" onclick="showChangeRequests()">🔄 ROOM CHANGES: <span id="changeCount">0</span></button>
+<button style="background:#795548;flex:1" onclick="toggleClearedView()">📦 CLEARED: <span id="clearedCount">0</span></button>
+</div>
+
+<!-- CLEAR SECTION -->
+<div class="clearBox">
+<h3 style="margin:0;text-align:center">📦 CLEAR FINISHED / MOVED AWAY</h3>
+<p style="font-size:12px;text-align:center">Graduated? Moved away? Clear them - room becomes FREE!</p>
+<label>Search Student to Clear</label>
+<input id="clearSearchInput" placeholder="Type Name / Phone / ID to clear..." oninput="renderAdmin()">
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button type="button" style="background:#795548;flex:1" onclick="setListView('ACTIVE')">✅ ACTIVE ONLY</button>
+<button type="button" style="background:#5d4037;flex:1" onclick="setListView('CLEARED')">📦 CLEARED ONLY</button>
+<button type="button" style="background:#000;flex:1" onclick="setListView('ALL')">📋 ALL</button>
+</div>
+<button style="background:#c62828" onclick="clearAllGraduated()">🎓 CLEAR ALL YEAR 4 - FINISHED SCHOOL</button>
+</div>
+
+<div class="hostelManage">
+<h3 style="margin:0;text-align:center">🏠 ADD / REMOVE HOSTEL</h3>
+<label>Hostel Name</label><input id="newHostelName" placeholder="e.g GREENVIEW">
+<label>Total Rooms</label><input id="newHostelRooms" type="number" placeholder="e.g 50">
+<label>Paybill Info</label><input id="newHostelPay" placeholder="Paybill: 516600 | Account: 589001">
+<button class="addHostel" onclick="addHostel()">➕ ADD HOSTEL</button>
+<div id="hostelManageList"></div>
+</div>
+<div class="roomManage">
+<h3 style="margin:0;text-align:center">🚪 ADD / REMOVE ROOMS</h3>
+<label>Select Hostel</label><select id="roomHostelSelect" onchange="renderRoomManager()"></select>
+<div id="roomManagerInfo" style="text-align:center;font-weight:bold"></div>
+<label>Add Single Room</label><input id="newRoomNo" placeholder="e.g 021">
+<button style="background:#00843D" onclick="addSingleRoom()">➕ ADD THIS ROOM</button>
+<div id="roomList"></div>
+</div>
+<div class="searchBox">
+<h3 style="margin:0;text-align:center">🔍 SEARCH & 👁️ VIEW ENTITY</h3>
+<input id="searchInput" placeholder="🔍 Name / Phone / ID / Reg / Room / Hostel..." oninput="renderAdmin()">
+<div class="searchBtns">
+<button type="button" id="sAll" class="active" onclick="setSearchStatus('ALL')">ALL</button>
+<button type="button" id="sPend" onclick="setSearchStatus('Pending')">⏳ PENDING</button>
+<button type="button" id="sAppr" onclick="setSearchStatus('Approved')">✅ APPROVED</button>
+<button type="button" id="sRej" onclick="setSearchStatus('Rejected')">❌ REJECTED</button>
+</div>
+<button class="clearBtn" onclick="clearSearch()">❌ CLEAR SEARCH</button>
+<p id="searchResult" style="font-size:13px;font-weight:bold;margin:6px 0;text-align:center"></p>
+</div>
+<div class="reportBox">
+<h3 style="margin:0;text-align:center">📊 PER HOSTEL REPORTS</h3>
+<div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap" id="reportTabs"></div>
+<label>Filter By Gender</label>
+<select id="genderFilter" onchange="renderAdmin()"><option value="ALL">ALL GENDERS</option><option value="Male">👨 MALE ONLY</option><option value="Female">👩 FEMALE ONLY</option></select>
+<div id="reportSummary"></div>
+<button class="downloadBtn" onclick="downloadReport()">📥 DOWNLOAD REPORT</button>
+<button class="printBtn" onclick="window.print()">🖨️ PRINT</button>
+<button class="reportBtn" onclick="sendReportWhatsApp()">📲 SEND REPORT TO WHATSAPP</button>
+</div>
+<div id="adminList"></div>
+<button onclick="logoutAdmin()" style="background:#c62828">🚪 LOGOUT</button>
+</div>
+<button onclick="backToStudent()" style="background:#666">⬅ BACK TO STUDENT FORM</button>
+<div class="copyright"><b>© 2026 Penuel Peter</b><br>All Rights Reserved.</div>
+</div>
+</div>
+</div>
+<div class="frame-bottom"><div class="green"></div><div class="white"></div><div class="red"></div><div class="black"></div></div>
+</div>
+
+<!-- CHANGE ROOM MODAL -->
+<div id="changeModal" class="changeModal">
+<div class="viewCard">
+<div class="viewHeader"><h2>🔄 CHANGE MY ROOM</h2><p style="margin:4px 0;font-size:12px">© Penuel Peter</p></div>
+<div class="viewBody">
+<div id="changeStep1">
+<label>Phone No OR ID NO</label><input id="changeLookup" placeholder="e.g 0768683797 or 12345678">
+<button class="changeRoomBtn2" onclick="lookupStudent()">🔍 FIND MY REGISTRATION</button>
+<div id="changeLookupMsg" style="text-align:center;font-weight:bold;color:#c62828"></div>
+</div>
+<div id="changeStep2" style="display:none">
+<div id="changeCurrentInfo" class="changeBox2"></div>
+<label>New Hostel</label><select id="changeNewHostel" onchange="loadChangeRooms()"></select>
+<label>New Room</label><select id="changeNewRoom"></select>
+<label>New Room Status</label><select id="changeNewStatus"><option value="Single">🛏️ SINGLE</option><option value="Double">🛏️🛏️ DOUBLE</option></select>
+<label>Reason</label><input id="changeReason" placeholder="e.g Want quiet room">
+<button class="changeRoomBtn" onclick="submitRoomChange()">🔄 REQUEST ROOM CHANGE ✅</button>
+<div id="changeSubmitMsg" style="text-align:center;font-weight:bold"></div>
+</div>
+</div>
+<div style="padding:0 14px 14px"><button onclick="closeChangeRoom()" style="background:#666">⬅ CLOSE</button></div>
+</div>
+</div>
+
+<!-- CLEAR STUDENT MODAL -->
+<div id="clearModal" class="clearModal">
+<div class="viewCard">
+<div class="viewHeader" style="background:#795548"><h2>📦 CLEAR MY RECORD</h2><p style="margin:4px 0;font-size:12px">Finished / Moving Away - Penuel Peter</p></div>
+<div class="viewBody">
+<div id="clearStep1">
+<p style="text-align:center">Enter Phone or ID to find your booking:</p>
+<label>Phone No OR ID NO</label><input id="clearLookup" placeholder="e.g 0768683797">
+<button class="clearBtn2" onclick="lookupClearStudent()">🔍 FIND MY RECORD</button>
+<div id="clearLookupMsg" style="text-align:center;font-weight:bold;color:#c62828"></div>
+</div>
+<div id="clearStep2" style="display:none">
+<div id="clearCurrentInfo" class="changeBox2"></div>
+<label>Why Are You Leaving?</label>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<button type="button" class="reasonBtn" id="rGrad" onclick="setClearReason('Graduated / Finished School')">🎓 GRADUATED</button>
+<button type="button" class="reasonBtn" id="rMove" onclick="setClearReason('Moved Away')">🚪 MOVED AWAY</button>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+<button type="button" class="reasonBtn" id="rTrans" onclick="setClearReason('Transferred')">💼 TRANSFERRED</button>
+<button type="button" class="reasonBtn" id="rOther" onclick="setClearReason('Other')">❓ OTHER</button>
+</div>
+<label>More Details (Optional)</label><input id="clearDetails" placeholder="e.g Finished Year 4, going home">
+<button style="background:#795548" onclick="submitClearStudent()">📦 REQUEST TO CLEAR MY RECORD ✅</button>
+<div id="clearSubmitMsg" style="text-align:center;font-weight:bold"></div>
+</div>
+</div>
+<div style="padding:0 14px 14px"><button onclick="closeClearStudent()" style="background:#666">⬅ CLOSE / CANCEL</button></div>
+</div>
+</div>
+
+<!-- VIEW MODAL -->
+<div id="viewModal" class="viewModal">
+<div class="viewCard">
+<div class="viewHeader"><h2>👁️ REGISTERED ENTITY</h2><p style="margin:4px 0;font-size:12px">© Penuel Peter</p></div>
+<div class="viewBody" id="viewBody"></div>
+<div style="padding:0 14px 14px"><button onclick="closeView()" style="background:#666">⬅ CLOSE</button></div>
+</div>
+</div>
+
+<script>
+let OWNER_WHATSAPP="254768683797";
+let selectedHostel="PARKWOOD", selectedStatus="Single", selectedTenant="New", selectedGender="Male", reportTab="ALL", searchStatus="ALL", foundStudentIndex=-1, foundClearIndex=-1, clearReason="Graduated / Finished School", listView="ACTIVE";
+let MASTER_PIN="9999";
+function getPin(){return localStorage.getItem("admin_pin")||"1234"}
+function getList(){return JSON.parse(localStorage.getItem("my_registrations")||"[]")}
+function setList(l){localStorage.setItem("my_registrations",JSON.stringify(l))}
+function getHostels(){
+ let h=JSON.parse(localStorage.getItem("my_hostels")||"null");
+ if(!h){h=[{name:"PARKWOOD",rooms:Array.from({length:20},(_,i)=>"Room "+String(i+1).padStart(3,'0')),pay:"Paybill: 516600 | Account: 589001"},{name:"OAKVILLE",rooms:Array.from({length:103},(_,i)=>"Room "+String(i+1).padStart(3,'0')),pay:"Paybill: 247247 | Account: 0766374370"}];localStorage.setItem("my_hostels",JSON.stringify(h));}
+ let changed=false;h.forEach(x=>{if(typeof x.rooms=="number"){x.rooms=Array.from({length:x.rooms},(_,i)=>"Room "+String(i+1).padStart(3,'0'));changed=true}});
+ if(changed)localStorage.setItem("my_hostels",JSON.stringify(h));
+ return h;
+}
+function setHostels(h){localStorage.setItem("my_hostels",JSON.stringify(h))}
+function renderHostelButtons(){
+ let h=getHostels();let div=document.getElementById('hostelButtons');div.innerHTML="";h.forEach(x=>{let b=document.createElement("button");b.type="button";b.className="hostel-btn"+(x.name==selectedHostel?" active":"");b.innerHTML="🏠<br>"+x.name+"<br><small>"+x.rooms.length+" Rooms</small>";b.onclick=()=>choose(x.name);div.appendChild(b)});
+ let info=getHostels().find(x=>x.name==selectedHostel);document.getElementById('hostelInfo').innerHTML=info?info.pay+" | Total Rooms: "+info.rooms.length:"";
+ document.getElementById('headerHostels').innerHTML=h.map(x=>"🏠 "+x.name).join(" • ");
+}
+function loadRooms(){let r=document.getElementById('room');r.innerHTML="";let h=getHostels().find(x=>x.name==selectedHostel);let rooms=h?h.rooms:[];rooms.forEach(rn=>{let o=document.createElement("option");o.value=rn;o.text=rn;r.appendChild(o)})}
+function choose(h){selectedHostel=h;renderHostelButtons();loadRooms()}
+function chooseStatus(s){selectedStatus=s;document.getElementById('btnSingle').className="status-btn"+(s=="Single"?" active":"");document.getElementById('btnDouble').className="status-btn"+(s=="Double"?" active":"")}
+function chooseTenant(t){selectedTenant=t;document.getElementById('btnNew').className="tenant-btn"+(t=="New"?" active":"");document.getElementById('btnOld').className="tenant-btn"+(t=="Old"?" active":"")}
+function chooseGender(g){selectedGender=g;document.getElementById('btnMale').className="gender-btn"+(g=="Male"?" active-male":"");document.getElementById('btnFemale').className="gender-btn"+(g=="Female"?" active-female":"")}
+function setReportTab(t){reportTab=t;renderAdmin()}
+function setSearchStatus(s){searchStatus=s;document.getElementById('sAll').className=s=="ALL"?"active":"";document.getElementById('sPend').className=s=="Pending"?"active":"";document.getElementById('sAppr').className=s=="Approved"?"active":"";document.getElementById('sRej').className=s=="Rejected"?"active":"";renderAdmin()}
+function clearSearch(){document.getElementById('searchInput').value="";document.getElementById('clearSearchInput').value="";searchStatus="ALL";setSearchStatus('ALL')}
+function hideKeyboard(){document.activeElement.blur();window.scrollTo(0,0)}
+function togglePin(){let p=document.getElementById('pin');p.type=p.type=="password"?"text":"password"}
+function setListView(v){listView=v;renderAdmin()}
+
+// ===== CLEAR / FINISHED / MOVED AWAY =====
+function openClearStudent(){document.getElementById('clearModal').style.display='block';document.getElementById('clearStep1').style.display='block';document.getElementById('clearStep2').style.display='none';document.getElementById('clearLookup').value="";document.getElementById('clearLookupMsg').innerHTML="";foundClearIndex=-1;setClearReason('Graduated / Finished School');window.scrollTo(0,0)}
+function closeClearStudent(){document.getElementById('clearModal').style.display='none'}
+function setClearReason(r){clearReason=r;document.querySelectorAll('.reasonBtn').forEach(b=>b.classList.remove('active'));if(r.includes('Graduated'))document.getElementById('rGrad').classList.add('active');if(r.includes('Moved'))document.getElementById('rMove').classList.add('active');if(r.includes('Transferred'))document.getElementById('rTrans').classList.add('active');if(r=='Other')document.getElementById('rOther').classList.add('active')}
+function lookupClearStudent(){
+ let key=document.getElementById('clearLookup').value.trim();
+ if(!key){document.getElementById('clearLookupMsg').innerHTML="❌ Enter Phone or ID";return}
+ let list=getList();let idx=list.findIndex(s=>s.phone==key||s.idno==key||s.regno==key);
+ if(idx==-1){document.getElementById('clearLookupMsg').innerHTML="❌ NOT FOUND! Check Phone/ID. Contact 0768683797";return}
+ let s=list[idx];
+ if(s.cleared){document.getElementById('clearLookupMsg').innerHTML="📦 You are ALREADY CLEARED on "+s.cleared.date+" - Reason: "+s.cleared.reason;return}
+ if(s.clearRequest){document.getElementById('clearLookupMsg').innerHTML="⏳ You already have a PENDING clear request. Wait for Admin.";return}
+ foundClearIndex=idx;
+ document.getElementById('clearStep1').style.display='none';document.getElementById('clearStep2').style.display='block';
+ document.getElementById('clearCurrentInfo').innerHTML="<b>Hello "+s.name+" 👋</b><br>Current: <b>"+s.hostel+" "+s.room+" ("+s.roomType+")</b><br>Status: "+s.status+"<br>Phone: "+s.phone+"<br>Choose why you are leaving:";
+}
+function submitClearStudent(){
+ if(foundClearIndex==-1)return;
+ let details=document.getElementById('clearDetails').value.trim();
+ let list=getList();let s=list[foundClearIndex];
+ s.clearRequest={reason:clearReason,details:details,date:new Date().toLocaleString()};setList(list);
+ document.getElementById('clearSubmitMsg').innerHTML="✅ REQUEST SENT! Admin will clear you - Room "+s.room+" will become FREE. Thank you!";
+ let txt="📦 CLEAR REQUEST - MOVING OUT%0A%0AName: "+s.name+"%0APhone: "+s.phone+"%0AHostel: "+s.hostel+" "+s.room+"%0AReason: "+clearReason+"%0ADetails: "+(details||"-")+"%0A%0APlease CLEAR in Admin Panel - Room will become FREE";
+ window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+txt,"_blank");
+}
+function toggleClearedView(){listView=listView=="CLEARED"?"ACTIVE":"CLEARED";renderAdmin()}
+function clearStudent(i, autoReason){
+ let list=getList();let s=list[i];
+ let reason=autoReason||prompt("Clear "+s.name+" - Why are they leaving?\n1. Graduated\n2. Moved Away\n3. Transferred\n4. Other\n\nType reason:", "Graduated / Finished School");
+ if(reason==null)return;
+ let details=prompt("Any extra details? (optional)", "");
+ if(!confirm("📦 CLEAR "+s.name+"?\n\nFrom: "+s.hostel+" "+s.room+"\nReason: "+reason+"\n\nRoom will become FREE for next student. Student moves to CLEARED list (not deleted)."))return;
+ s.cleared={reason:reason,details:details||"",date:new Date().toLocaleString()};s.clearRequest=null;s.status="Cleared";setList(list);renderAdmin();closeView();
+ alert("✅ CLEARED: "+s.name+" - Room "+s.room+" is now FREE 🟢");
+ let txt="Hello "+s.name+", 📦 Your record has been CLEARED. Reason: "+reason+". Room "+s.room+" is now free. Thank you for staying with us! - Penuel Peter";
+ window.open("https://wa.me/254"+s.phone.slice(-9)+"?text="+encodeURIComponent(txt),"_blank");
+}
+function approveClearRequest(i){
+ let list=getList();let s=list[i];if(!s.clearRequest)return;
+ s.cleared={reason:s.clearRequest.reason,details:s.clearRequest.details||"",date:new Date().toLocaleString()};s.clearRequest=null;s.status="Cleared";setList(list);renderAdmin();closeView();
+ alert("✅ CLEARED: "+s.name+" - Room "+s.room+" now FREE");
+}
+function rejectClearRequest(i){
+ let list=getList();let s=list[i];s.clearRequest=null;setList(list);renderAdmin();closeView();alert("Clear request rejected - "+s.name+" stays.");
+}
+function restoreStudent(i){
+ let list=getList();let s=list[i];
+ if(!confirm("🔄 RESTORE "+s.name+" back to ACTIVE?\nThey will be back in "+s.hostel+" "+s.room+" - Check if room is still free!"))return;
+ let occ=list.filter(x=>x!=s&&x.hostel==s.hostel&&x.room==s.room&&x.status!="Rejected"&&!x.cleared);
+ if(occ.length>0){if(!confirm("⚠️ Room "+s.room+" now has "+occ[0].name+"! Still restore? They may share/overwrite."))return}
+ s.cleared=null;s.status="Approved";setList(list);renderAdmin();alert("✅ RESTORED: "+s.name+" is ACTIVE again in "+s.hostel+" "+s.room);
+}
+function deleteForever(i){
+ let list=getList();let s=list[i];
+ if(!confirm("🗑️ DELETE FOREVER "+s.name+"?\nThis removes ALL history. Cannot undo!"))return;
+ list.splice(i,1);setList(list);renderAdmin();alert("🗑️ Deleted forever");
+}
+function clearAllGraduated(){
+ let list=getList();let y4=list.filter(s=>!s.cleared&&s.yos=="Year 4"&&s.status!="Rejected");
+ if(y4.length==0){alert("No Year 4 students to clear.");return}
+ if(!confirm("🎓 CLEAR ALL YEAR 4? ("+y4.length+" students)\n\nThey will move to CLEARED list. Rooms become FREE. Continue?"))return;
+ list.forEach(s=>{if(!s.cleared&&s.yos=="Year 4"&&s.status!="Rejected"){s.cleared={reason:"Graduated / Finished School - Bulk Clear",details:"Year 4 Batch Clear",date:new Date().toLocaleString()};s.status="Cleared";s.clearRequest=null}});
+ setList(list);renderAdmin();alert("✅ Cleared "+y4.length+" Year 4 students! Rooms are FREE!");
+}
+
+// ===== CHANGE ROOM =====
+function openChangeRoom(){document.getElementById('changeModal').style.display='block';document.getElementById('changeStep1').style.display='block';document.getElementById('changeStep2').style.display='none';document.getElementById('changeLookup').value="";document.getElementById('changeLookupMsg').innerHTML="";foundStudentIndex=-1;window.scrollTo(0,0)}
+function closeChangeRoom(){document.getElementById('changeModal').style.display='none'}
+function lookupStudent(){
+ let key=document.getElementById('changeLookup').value.trim();if(!key){document.getElementById('changeLookupMsg').innerHTML="❌ Enter Phone or ID";return}
+ let list=getList();let idx=list.findIndex(s=>s.phone==key||s.idno==key||s.regno==key);
+ if(idx==-1){document.getElementById('changeLookupMsg').innerHTML="❌ NOT FOUND!";return}
+ let s=list[idx];if(s.cleared){document.getElementById('changeLookupMsg').innerHTML="📦 You are CLEARED. Please register again as NEW.";return}
+ if(s.status=="Rejected"){document.getElementById('changeLookupMsg').innerHTML="❌ Registration REJECTED. Register again.";return}
+ if(s.pendingRoomChange){document.getElementById('changeLookupMsg').innerHTML="⏳ Pending change: "+s.pendingRoomChange.hostel+" "+s.pendingRoomChange.room;return}
+ foundStudentIndex=idx;document.getElementById('changeStep1').style.display='none';document.getElementById('changeStep2').style.display='block';
+ document.getElementById('changeCurrentInfo').innerHTML="<b>Hello "+s.name+" 👋</b><br>Current: <b>"+s.hostel+" "+s.room+" ("+s.roomType+")</b><br>Status: "+s.status;
+ let sel=document.getElementById('changeNewHostel');sel.innerHTML="";getHostels().forEach(h=>{let o=document.createElement("option");o.value=h.name;o.text=h.name;sel.appendChild(o)});sel.value=s.hostel;loadChangeRooms();
+}
+function loadChangeRooms(){
+ let hostel=document.getElementById('changeNewHostel').value;let h=getHostels().find(x=>x.name==hostel);let sel=document.getElementById('changeNewRoom');sel.innerHTML="";if(!h)return;h.rooms.forEach(rn=>{let occ=getList().filter(s=>s.hostel==hostel&&s.room==rn&&s.status!="Rejected"&&!s.cleared);let o=document.createElement("option");o.value=rn;o.text=rn+(occ.length==0?" - 🟢 EMPTY":occ.length==1&&occ[0].roomType=="Double"?" - 🟡 1 SPACE":" - 🔴 FULL");sel.appendChild(o)});document.getElementById('changeNewStatus').value=getList()[foundStudentIndex].roomType;
+}
+function submitRoomChange(){
+ if(foundStudentIndex==-1)return;let newHostel=document.getElementById('changeNewHostel').value;let newRoom=document.getElementById('changeNewRoom').value;let newStatus=document.getElementById('changeNewStatus').value;let reason=document.getElementById('changeReason').value.trim();let list=getList();let s=list[foundStudentIndex];
+ if(newHostel==s.hostel&&newRoom==s.room){document.getElementById('changeSubmitMsg').innerHTML="❌ This is your current room!";return}
+ let occ=list.filter(x=>x.hostel==newHostel&&x.room==newRoom&&x.status!="Rejected"&&!x.cleared&&x.pendingRoomChange==null);if(occ.length>0){let cap=occ[0].roomType=="Single"?1:2;if(occ[0].roomType!=newStatus){document.getElementById('changeSubmitMsg').innerHTML="❌ Room is "+occ[0].roomType;return}if(occ.length>=cap){document.getElementById('changeSubmitMsg').innerHTML="❌ New room is FULL!";return}}
+ s.pendingRoomChange={hostel:newHostel,room:newRoom,roomType:newStatus,reason:reason,date:new Date().toLocaleString()};setList(list);
+ document.getElementById('changeSubmitMsg').innerHTML="✅ REQUEST SENT! Admin will approve change from "+s.hostel+" "+s.room+" to "+newHostel+" "+newRoom;
+ let txt="🔄 ROOM CHANGE REQUEST%0AName: "+s.name+"%0AOld: "+s.hostel+" "+s.room+"%0ANew: "+newHostel+" "+newRoom;window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+txt,"_blank");
+}
+function showChangeRequests(){let list=getList().filter(s=>s.pendingRoomChange);if(list.length==0){alert("No room change requests");return}alert("🔄 PENDING:\n\n"+list.map(s=>s.name+" - "+s.hostel+" "+s.room+" → "+s.pendingRoomChange.hostel+" "+s.pendingRoomChange.room).join("\n"));renderAdmin()}
+function approveRoomChange(i){let list=getList();let s=list[i];if(!s.pendingRoomChange)return;let oldH=s.hostel,oldR=s.room;s.hostel=s.pendingRoomChange.hostel;s.room=s.pendingRoomChange.room;s.roomType=s.pendingRoomChange.roomType;s.pendingRoomChange=null;setList(list);renderAdmin();alert("✅ CHANGED: "+s.name+" from "+oldH+" "+oldR+" to "+s.hostel+" "+s.room);let txt="Hello "+s.name+", ✅ Room change APPROVED! You moved to "+s.hostel+" "+s.room+" - Penuel Peter";window.open("https://wa.me/254"+s.phone.slice(-9)+"?text="+encodeURIComponent(txt),"_blank")}
+function rejectRoomChange(i){let list=getList();let s=list[i];s.pendingRoomChange=null;setList(list);renderAdmin();alert("Room change rejected");}
+
+// ===== HOSTEL / ROOM MANAGE =====
+function addHostel(){let n=document.getElementById('newHostelName').value.trim().toUpperCase();let r=parseInt(document.getElementById('newHostelRooms').value)||0;let p=document.getElementById('newHostelPay').value.trim();if(!n){alert("Enter Hostel Name");return}let h=getHostels();if(h.find(x=>x.name==n)){alert("Hostel already exists!");return}let rooms=Array.from({length:r},(_,i)=>"Room "+String(i+1).padStart(3,'0'));h.push({name:n,rooms:rooms,pay:p||"Paybill: -"});setHostels(h);selectedHostel=n;document.getElementById('newHostelName').value="";document.getElementById('newHostelRooms').value="";document.getElementById('newHostelPay').value="";renderHostelButtons();loadRooms();renderAdmin();alert("✅ HOSTEL ADDED: "+n)}
+function deleteHostel(name){if(!confirm("Delete hostel "+name+"?"))return;let h=getHostels().filter(x=>x.name!=name);if(h.length==0){alert("Cannot delete last hostel!");return}setHostels(h);if(selectedHostel==name)selectedHostel=h[0].name;renderHostelButtons();loadRooms();renderAdmin()}
+function editHostel(name){let h=getHostels();let x=h.find(v=>v.name==name);if(!x)return;let newPay=prompt("Edit Paybill for "+name,x.pay);if(newPay==null)return;let newName=prompt("Edit Hostel Name",x.name);if(newName==null||!newName.trim())return;newName=newName.trim().toUpperCase();if(newName!=name){getList().forEach(s=>{if(s.hostel==name)s.hostel=newName});setList(getList());x.name=newName;if(selectedHostel==name)selectedHostel=newName}x.pay=newPay;setHostels(h);renderHostelButtons();loadRooms();renderAdmin();alert("✅ Updated")}
+function getRoomHostel(){let sel=document.getElementById('roomHostelSelect');return sel?sel.value:selectedHostel}
+function renderRoomManager(){let h=getHostels();let sel=document.getElementById('roomHostelSelect');if(sel && sel.options.length!=h.length){sel.innerHTML="";h.forEach(x=>{let o=document.createElement("option");o.value=x.name;o.text=x.name;sel.appendChild(o)});if(!h.find(x=>x.name==sel.value))sel.value=h[0].name}let hostelName=getRoomHostel();let hostel=h.find(x=>x.name==hostelName);if(!hostel)return;document.getElementById('roomManagerInfo').innerHTML=hostelName+" - "+hostel.rooms.length+" Rooms";let regs=getList();let html="<h4>Rooms in "+hostelName+":</h4>";hostel.rooms.forEach(rn=>{let occ=regs.filter(s=>s.hostel==hostelName&&s.room==rn&&s.status!="Rejected"&&!s.cleared);let status=occ.length==0?"🟢 EMPTY":occ.length==1?"🟡 "+occ[0].name:"🔴 FULL";html+='<div class="roomRow"><b>'+rn+'</b><span style="font-size:12px">'+status+'</span><button style="background:#1565c0" onclick="viewRoom(\''+hostelName+'\',\''+rn+'\')">👁️ VIEW</button><button style="background:#c62828" onclick="removeRoom(\''+hostelName+'\',\''+rn+'\')">🗑 DEL</button></div>'});document.getElementById('roomList').innerHTML=html}
+function addSingleRoom(){let hostelName=getRoomHostel();let rn=document.getElementById('newRoomNo').value.trim();if(!rn){alert("Enter Room No");return}if(!rn.toLowerCase().startsWith("room"))rn="Room "+rn.padStart(3,'0');let h=getHostels();let x=h.find(v=>v.name==hostelName);if(x.rooms.includes(rn)){alert("Room already exists!");return}x.rooms.push(rn);x.rooms.sort();setHostels(h);document.getElementById('newRoomNo').value="";renderHostelButtons();loadRooms();renderRoomManager();renderAdmin();alert("✅ ROOM ADDED: "+rn)}
+function removeRoom(hostelName,roomName){let occ=getList().filter(s=>s.hostel==hostelName&&s.room==roomName&&s.status!="Rejected"&&!s.cleared);if(occ.length>0){if(!confirm("Room has "+occ[0].name+"! Still remove?"))return}let h=getHostels();let x=h.find(v=>v.name==hostelName);x.rooms=x.rooms.filter(r=>r!=roomName);setHostels(h);renderHostelButtons();loadRooms();renderRoomManager();renderAdmin();alert("🗑️ Removed "+roomName)}
+function viewRoom(hostelName,roomName){let occ=getList().filter(s=>s.hostel==hostelName&&s.room==roomName&&!s.cleared);if(occ.length==0){alert("🚪 "+roomName+" in "+hostelName+" is EMPTY 🟢");return}alert("🚪 "+roomName+" in "+hostelName+"\n\n"+occ.map(s=>s.name+" - "+s.status+" - "+s.phone).join("\n"))}
+
+function save(){
+ let room=document.getElementById('room').value, name=document.getElementById('name').value.trim(), idno=document.getElementById('idno').value.trim(), regno=document.getElementById('regno').value.trim(), phone=document.getElementById('phone').value.trim(), yos=document.getElementById('yos').value, school=document.getElementById('school').value.trim(), gender=selectedGender, emergency=document.getElementById('emergency').value.trim(), msg=document.getElementById('msg');
+ if(!room||!name||!idno||!regno||!phone){msg.innerHTML="❌ Fill Room, Names, ID, Reg No, Phone";return}
+ let list=getList();
+ for(let s of list){if(!s.cleared && (s.phone==phone||s.idno==idno||s.regno==regno) && s.status!="Rejected"){msg.innerHTML="❌ ALREADY REGISTERED! Use CHANGE ROOM or CLEAR button if leaving.";return}}
+ let inRoom=list.filter(s=>s.hostel==selectedHostel&&s.room==room&&s.status!="Rejected"&&!s.cleared);
+ if(inRoom.length>0){let cap=inRoom[0].roomType=="Single"?1:2;if(inRoom[0].roomType!=selectedStatus){msg.innerHTML="❌ ROOM STATUS MISMATCH! This room is "+inRoom[0].roomType;return}if(inRoom.length>=cap){msg.innerHTML="❌ ROOM FULL! Already has "+cap;return}}
+ let rec={hostel:selectedHostel,room,roomType:selectedStatus,tenant:selectedTenant,name,idno,regno,phone,yos,school,gender,emergency,status:"Pending",date:new Date().toLocaleString()};
+ list.push(rec);setList(list);
+ let text="🏠 NEW REGISTRATION - PENDING APPROVAL%0A%0ATenant: "+selectedTenant+"%0AHostel: "+selectedHostel+"%0ARoom: "+room+"%0ARoom Status: "+selectedStatus+"%0ANames: "+name+"%0AID: "+idno+"%0AReg: "+regno+"%0APhone: "+phone+"%0AYOS: "+yos+"%0ASchool: "+school+"%0AGender: "+gender+"%0AParent: "+emergency;
+ msg.innerHTML="✅ SENT FOR APPROVAL! Wait for Admin to approve";
+ window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+text,"_blank");
+}
+function showAdmin(){document.getElementById('studentForm').style.display='none';document.getElementById('adminPanel').style.display='block';document.getElementById('loginBox').style.display='block';document.getElementById('adminContent').style.display='none';document.getElementById('pin').value="";window.scrollTo(0,0)}
+function backToStudent(){document.getElementById('studentForm').style.display='block';document.getElementById('adminPanel').style.display='none';document.getElementById('adminContent').style.display='none';document.getElementById('loginBox').style.display='block';hideKeyboard()}
+function logoutAdmin(){document.getElementById('adminContent').style.display='none';document.getElementById('loginBox').style.display='block';document.getElementById('pin').value="";alert("Logged out");window.scrollTo(0,0)}
+function loginAdmin(){let entered=document.getElementById('pin').value.trim();if(entered==getPin() || entered==MASTER_PIN){document.getElementById('loginBox').style.display='none';document.getElementById('adminContent').style.display='block';hideKeyboard();renderAdmin();} else {alert("Wrong PIN - Contact Owner")}}
+function changePin(){let oldPin=prompt("Enter CURRENT PIN");if(oldPin==null) return;if(oldPin!=getPin() && oldPin!=MASTER_PIN){alert("Wrong current PIN");return}let newPin=prompt("Enter NEW PIN (4 digits)");if(newPin==null||newPin.trim()==""){alert("Cancelled");return}let confirmPin=prompt("Confirm NEW PIN");if(confirmPin!=newPin){alert("PINs do not match!");return}localStorage.setItem("admin_pin", newPin.trim());alert("✅ PIN CHANGED!")}
+function viewEntity(i){
+ let s=getList()[i];
+ let color=s.cleared?"#795548":s.status=="Approved"?"#2e7d32":s.status=="Pending"?"#ff8f00":"#c62828";
+ let changeHtml="";
+ if(s.pendingRoomChange){changeHtml='<div style="background:#fff3e0;border:2px solid #ff8f00;border-radius:10px;padding:10px;margin:10px 0"><b>🔄 ROOM CHANGE REQUEST!</b><br>From: '+s.hostel+' '+s.room+'<br>To: <b>'+s.pendingRoomChange.hostel+' '+s.pendingRoomChange.room+'</b><br><button class="approve" onclick="approveRoomChange('+i+');closeView()">✅ APPROVE CHANGE</button><button class="reject" onclick="rejectRoomChange('+i+');closeView()">❌ REJECT CHANGE</button></div>'}
+ let clearReqHtml="";
+ if(s.clearRequest){clearReqHtml='<div style="background:#efebe9;border:2px solid #795548;border-radius:10px;padding:10px;margin:10px 0"><b>📦 CLEAR REQUEST!</b><br>Reason: <b>'+s.clearRequest.reason+'</b><br>Details: '+(s.clearRequest.details||"-")+'<br>Date: '+s.clearRequest.date+'<br><button style="background:#795548" onclick="approveClearRequest('+i+')">✅ APPROVE CLEAR - FREE ROOM</button><button style="background:#666" onclick="rejectClearRequest('+i+')">❌ REJECT CLEAR</button></div>'}
+ let clearedHtml=s.cleared?'<div style="background:#efebe9;border:2px solid #795548;border-radius:10px;padding:10px;margin:10px 0"><b>📦 CLEARED</b><br>Reason: '+s.cleared.reason+'<br>Details: '+(s.cleared.details||"-")+'<br>Date: '+s.cleared.date+'<br>Room is FREE 🟢</div>':'';
+ document.getElementById('viewBody').innerHTML=
+ '<div style="text-align:center"><span class="statusBadge" style="background:'+color+'">'+(s.cleared?"CLEARED":s.status.toUpperCase())+'</span><h2 style="margin:8px 0">'+s.name+'</h2><p style="margin:0;color:#666">'+s.hostel+' • '+s.room+' • '+s.roomType+'</p></div>'+changeHtml+clearReqHtml+clearedHtml+
+ '<div class="viewRow"><span>🏠 Hostel</span><b>'+s.hostel+'</b></div>'+
+ '<div class="viewRow"><span>🚪 Room</span><b>'+s.room+'</b></div>'+
+ '<div class="viewRow"><span>🛏️ Room Status</span><b>'+s.roomType+'</b></div>'+
+ '<div class="viewRow"><span>✨ Tenant</span><b>'+s.tenant+'</b></div>'+
+ '<div class="viewRow"><span>👤 Names</span><b>'+s.name+'</b></div>'+
+ '<div class="viewRow"><span>🪪 ID NO</span><b>'+s.idno+'</b></div>'+
+ '<div class="viewRow"><span>🎓 Reg No</span><b>'+s.regno+'</b></div>'+
+ '<div class="viewRow"><span>📞 Phone</span><b>'+s.phone+'</b></div>'+
+ '<div class="viewRow"><span>📚 YOS</span><b>'+s.yos+'</b></div>'+
+ '<div class="viewRow"><span>🏫 School</span><b>'+s.school+'</b></div>'+
+ '<div class="viewRow"><span>Gender</span><b>'+(s.gender=="Female"?"👩 Female":"👨 Male")+'</b></div>'+
+ '<div class="viewRow"><span>👪 Parent</span><b>'+s.emergency+'</b></div>'+
+ '<div class="viewRow"><span>📅 Registered</span><b>'+s.date+'</b></div>'+
+ (s.cleared?'<button style="background:#2e7d32" onclick="restoreStudent('+i+');closeView()">🔄 RESTORE - BACK TO ACTIVE</button><button style="background:#c62828" onclick="deleteForever('+i+');closeView()">🗑️ DELETE FOREVER</button>':'<button class="approve" onclick="setStatus('+i+',\'Approved\');closeView()">✅ APPROVE</button><button class="reject" onclick="setStatus('+i+',\'Rejected\');closeView()">❌ REJECT</button><button class="clearBtn2" onclick="clearStudent('+i+')">📦 CLEAR - FINISHED / MOVED AWAY</button>')+
+ '<button class="whatsBtn" onclick="whatsappEntity('+i+')">📲 WHATSAPP TENANT</button>'+
+ '<button class="edit" onclick="editRec('+i+');closeView()">✏️ EDIT</button>';
+ document.getElementById('viewModal').style.display='block';window.scrollTo(0,0);
+}
+function closeView(){document.getElementById('viewModal').style.display='none'}
+function whatsappEntity(i){let s=getList()[i];let txt="Hello "+s.name+", Your registration for "+s.hostel+" "+s.room+" is "+s.status+". - Penuel Peter";window.open("https://wa.me/254"+s.phone.slice(-9)+"?text="+encodeURIComponent(txt),"_blank")}
+function getFilteredList(){
+ let gf=document.getElementById('genderFilter')?document.getElementById('genderFilter').value:"ALL";
+ let q=document.getElementById('searchInput')?document.getElementById('searchInput').value.toLowerCase().trim():"";
+ let cq=document.getElementById('clearSearchInput')?document.getElementById('clearSearchInput').value.toLowerCase().trim():"";
+ let finalQ=q||cq;
+ let l=getList();
+ if(listView=="ACTIVE")l=l.filter(x=>!x.cleared);
+ if(listView=="CLEARED")l=l.filter(x=>x.cleared);
+ if(reportTab!="ALL")l=l.filter(x=>x.hostel==reportTab);
+ if(gf!="ALL")l=l.filter(x=>x.gender==gf);
+ if(searchStatus!="ALL")l=l.filter(x=>x.status==searchStatus);
+ if(finalQ)l=l.filter(x=>(x.name+" "+x.phone+" "+x.idno+" "+x.regno+" "+x.room+" "+x.hostel+" "+x.school+" "+x.yos+" "+x.gender).toLowerCase().includes(finalQ));
+ return l;
+}
+function hostelStats(hostel){let all=getList().filter(x=>x.hostel==hostel&&!x.cleared);let h=getHostels().find(x=>x.name==hostel);let totalRooms=h?h.rooms.length:0;return {total:all.length, pend:all.filter(x=>x.status=="Pending").length, appr:all.filter(x=>x.status=="Approved").length, rej:all.filter(x=>x.status=="Rejected").length, male:all.filter(x=>x.gender=="Male").length, female:all.filter(x=>x.gender=="Female").length, single:all.filter(x=>x.roomType=="Single").length, double:all.filter(x=>x.roomType=="Double").length, newT:all.filter(x=>x.tenant=="New").length, oldT:all.filter(x=>x.tenant=="Old").length, occ:all.filter(x=>x.status!="Rejected").length, rooms:totalRooms, pay:(h?h.pay:"")}}
+function renderHostelCard(h){let s=hostelStats(h);return '<div class="hostelReport"><h3 style="margin:0;text-align:center">🏠 '+h+' REPORT (ACTIVE ONLY)</h3><p style="font-size:12px;text-align:center">'+s.pay+'</p><div class="reportGrid"><div class="reportCard">TOTAL<b>'+s.total+'</b></div><div class="reportCard">APPROVED<b>'+s.appr+'</b>✅</div><div class="reportCard">PENDING<b>'+s.pend+'</b>⏳</div><div class="reportCard">REJECTED<b>'+s.rej+'</b>❌</div></div><table><tr><th>Detail</th><th>Count</th></tr><tr><td>👨 Male</td><td>'+s.male+'</td></tr><tr><td>👩 Female</td><td>'+s.female+'</td></tr><tr><td>🛏️ Single</td><td>'+s.single+'</td></tr><tr><td>🛏️🛏️ Double</td><td>'+s.double+'</td></tr><tr><td>✨ New</td><td>'+s.newT+'</td></tr><tr><td>🔁 Old</td><td>'+s.oldT+'</td></tr><tr><td><b>🏠 Occupied</b></td><td><b>'+s.occ+' / '+s.rooms+'</b></td></tr></table></div>'}
+function renderAdmin(){
+ let list=getFilteredList();let all=getList();let hostels=getHostels();
+ document.getElementById('changeCount').innerHTML=all.filter(s=>s.pendingRoomChange).length;
+ document.getElementById('clearedCount').innerHTML=all.filter(s=>s.cleared).length;
+ let tabs='<button type="button" class="reportTab'+(reportTab=="ALL"?" active":"")+'" onclick="setReportTab(\'ALL\')">📊 ALL</button>';
+ hostels.forEach(h=>{tabs+='<button type="button" class="reportTab'+(reportTab==h.name?" active":"")+'" onclick="setReportTab(\''+h.name+'\')">🏠 '+h.name+'</button>'});
+ document.getElementById('reportTabs').innerHTML=tabs;
+ let mh="";hostels.forEach(h=>{mh+='<div style="background:#fff;padding:10px;border-radius:10px;margin:8px 0;border:1px solid #ddd"><b>'+h.name+'</b> - '+h.rooms.length+' Rooms<br><small>'+h.pay+'</small><br><div style="display:flex;gap:6px"><button class="small" style="background:#ff8f00" onclick="editHostel(\''+h.name+'\')">✏️ EDIT</button><button class="small" style="background:#c62828" onclick="deleteHostel(\''+h.name+'\')">🗑️ DELETE</button></div></div>'});
+ document.getElementById('hostelManageList').innerHTML=mh;
+ renderRoomManager();
+ let summary="";
+ if(reportTab=="ALL"){hostels.forEach(h=>{summary+=renderHostelCard(h.name)});summary+='<div style="text-align:center;font-weight:bold">ACTIVE: '+all.filter(x=>!x.cleared).length+' | CLEARED: '+all.filter(x=>x.cleared).length+' | TOTAL EVER: '+all.length+'</div>';}
+ else {summary=renderHostelCard(reportTab);}
+ document.getElementById('reportSummary').innerHTML=summary;
+ let html="<h3>📋 "+listView+" Results: "+list.length+" - "+reportTab+"</h3>";
+ if(list.length==0)html+="<p>❌ No entity found in "+listView+".</p>";
+ list.forEach((s,i)=>{let realIndex=all.indexOf(s);let changeBadge=s.pendingRoomChange?'<br><b style="color:#ff8f00">🔄 WANTS CHANGE → '+s.pendingRoomChange.hostel+' '+s.pendingRoomChange.room+'</b>':'';let clearBadge=s.clearRequest?'<br><b style="color:#795548">📦 WANTS CLEAR - '+s.clearRequest.reason+'</b>':'';let clearedBadge=s.cleared?'<br><b style="color:#795548">📦 CLEARED: '+s.cleared.reason+' on '+s.cleared.date+'</b>':'';html+='<div class="card'+(s.cleared?" cleared":"")+'"><b>'+s.name+'</b> - '+(s.cleared?"📦 CLEARED":s.status)+changeBadge+clearBadge+clearedBadge+'<br>['+s.tenant+'] '+s.hostel+' '+s.room+' ('+s.roomType+')<br>Phone: '+s.phone+' | ID: '+s.idno+' | Reg: '+s.regno+'<br>'+s.school+' | '+s.yos+' | '+(s.gender=="Female"?"👩 Female":"👨 Male")+'<br><button class="viewBtn small" onclick="viewEntity('+realIndex+')">👁️ VIEW</button> '+(s.cleared?'<button class="small" style="background:#2e7d32" onclick="restoreStudent('+realIndex+')">🔄 RESTORE</button> <button class="small" style="background:#c62828" onclick="deleteForever('+realIndex+')">🗑 DELETE FOREVER</button>':'<button class="small" style="background:#795548" onclick="clearStudent('+realIndex+')">📦 CLEAR</button> <button class="approve small" onclick="setStatus('+realIndex+',\'Approved\')">✅ APPROVE</button> <button class="reject small" onclick="setStatus('+realIndex+',\'Rejected\')">❌ REJECT</button>')+' <button class="edit small" onclick="editRec('+realIndex+')">✏️ EDIT</button></div>'});
+ document.getElementById('adminList').innerHTML=html;
+}
+function downloadReport(){let list=getFilteredList();let csv="MULTI-HOSTEL REPORT - "+reportTab+" - BY PENUEL PETER\nDate,"+new Date().toLocaleString()+"\n\nHostel,Room,RoomType,Tenant,Name,ID,RegNo,Phone,YOS,School,Gender,Parent,Status,ClearedReason,ClearedDate,Date\n";list.forEach(s=>{csv+=s.hostel+","+s.room+","+s.roomType+","+s.tenant+","+s.name+","+s.idno+","+s.regno+","+s.phone+","+s.yos+","+s.school+","+s.gender+","+s.emergency+","+s.status+","+(s.cleared?s.cleared.reason:"")+","+(s.cleared?s.cleared.date:"")+","+s.date+"\n"});let blob=new Blob([csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Penuel-Peter-'+reportTab+'-Report.csv';a.click()}
+function sendReportWhatsApp(){let all=getList();let txt="📊 MULTI-HOSTEL REPORT - PENUEL PETER%0AACTIVE: "+all.filter(x=>!x.cleared).length+" | CLEARED: "+all.filter(x=>x.cleared).length+"%0A";getHostels().forEach(h=>{let s=hostelStats(h.name);txt+=h.name+": "+s.total+" (Appr "+s.appr+", Pend "+s.pend+")%0A"});txt+="GRAND TOTAL EVER: "+all.length;window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+txt,"_blank")}
+function setStatus(i,st){let l=getList();if(l[i].cleared){alert("Student is CLEARED. Restore first.");return}l[i].status=st;setList(l);renderAdmin();alert(l[i].name+" - "+st);let txt="Hello "+l[i].name+", Your registration for "+l[i].hostel+" "+l[i].room+" has been "+st.toUpperCase()+" - Penuel Peter";window.open("https://wa.me/254"+l[i].phone.slice(-9)+"?text="+encodeURIComponent(txt),"_blank")}
+function delRec(i){if(confirm("Delete this entity?")){let l=getList();l.splice(i,1);setList(l);renderAdmin()}}
+function editRec(i){let l=getList();let s=l[i];let nn=prompt("Edit Names",s.name);if(nn==null)return;let nr=prompt("Edit Room No",s.room);if(nr==null)return;let np=prompt("Edit Phone",s.phone);if(np==null)return;s.name=nn;s.room=nr;s.phone=np;setList(l);renderAdmin();alert("Updated")}
+renderHostelButtons();loadRooms();
+</script></body></html>
