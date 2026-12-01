@@ -263,8 +263,8 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 <script>
 let OWNER_WHATSAPP="254768683797";
 let selectedHostel="PARKWOOD", selectedStatus="Single", selectedTenant="New", selectedGender="Male", reportTab="ALL", searchStatus="ALL", foundStudentIndex=-1, foundClearIndex=-1, clearReason="Graduated / Finished School", listView="ACTIVE";
-let MASTER_PIN="9999",
- const SHEET_URL="https://script.google.com/macros/s/AKfycbxTK1RuWWGZm1aYAYB69K-xc7TKgflvLcsUPAt41Z0OFCleFcqnYEpuL_R1cM62JttW/exec";
+let MASTER_PIN="9999";
+const SHEET_URL="https://script.google.com/macros/s/AKfycbxTK1RuWWGZm1aYAYB69K-xc7TKgflvLcsUPAt41Z0OFCleFcqnYEpuL_R1cM62JttW/exec";
 function sendToSheet(r){try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(r)});}catch(e){}}
 const _origSet=localStorage.setItem.bind(localStorage);localStorage.setItem=function(k,v){try{try{let d=JSON.parse(v);if(Array.isArray(d)&&d.length&&d[d.length-1].name){sendToSheet(d[d.length-1]);}}catch(e){}}catch(e){}return _origSet(k,v);};
 function getPin(){return localStorage.getItem("admin_pin")||"1234"}
