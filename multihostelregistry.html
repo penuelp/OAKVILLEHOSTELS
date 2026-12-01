@@ -133,7 +133,6 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 <button style="background:#795548;flex:1" onclick="toggleClearedView()">📦 CLEARED: <span id="clearedCount">0</span></button>
 </div>
 
-<!-- CLEAR SECTION -->
 <div class="clearBox">
 <h3 style="margin:0;text-align:center">📦 CLEAR FINISHED / MOVED AWAY</h3>
 <p style="font-size:12px;text-align:center">Graduated? Moved away? Clear them - room becomes FREE!</p>
@@ -196,7 +195,6 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 <div class="frame-bottom"><div class="green"></div><div class="white"></div><div class="red"></div><div class="black"></div></div>
 </div>
 
-<!-- CHANGE ROOM MODAL -->
 <div id="changeModal" class="changeModal">
 <div class="viewCard">
 <div class="viewHeader"><h2>🔄 CHANGE MY ROOM</h2><p style="margin:4px 0;font-size:12px">© Penuel Peter</p></div>
@@ -220,7 +218,6 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 </div>
 </div>
 
-<!-- CLEAR STUDENT MODAL -->
 <div id="clearModal" class="clearModal">
 <div class="viewCard">
 <div class="viewHeader" style="background:#795548"><h2>📦 CLEAR MY RECORD</h2><p style="margin:4px 0;font-size:12px">Finished / Moving Away - Penuel Peter</p></div>
@@ -251,7 +248,6 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 </div>
 </div>
 
-<!-- VIEW MODAL -->
 <div id="viewModal" class="viewModal">
 <div class="viewCard">
 <div class="viewHeader"><h2>👁️ REGISTERED ENTITY</h2><p style="margin:4px 0;font-size:12px">© Penuel Peter</p></div>
@@ -266,7 +262,6 @@ let selectedHostel="PARKWOOD", selectedStatus="Single", selectedTenant="New", se
 let MASTER_PIN="9999";
 const SHEET_URL="https://script.google.com/macros/s/AKfycbxTK1RuWWGZm1aYAYB69K-xc7TKgflvLcsUPAt41Z0OFCleFcqnYEpuL_R1cM62JttW/exec";
 function sendToSheet(r){try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(r)});}catch(e){}}
-const _origSet=localStorage.setItem.bind(localStorage);localStorage.setItem=function(k,v){try{try{let d=JSON.parse(v);if(Array.isArray(d)&&d.length&&d[d.length-1].name){sendToSheet(d[d.length-1]);}}catch(e){}}catch(e){}return _origSet(k,v);};
 function getPin(){return localStorage.getItem("admin_pin")||"1234"}
 function getList(){return JSON.parse(localStorage.getItem("my_registrations")||"[]")}
 function setList(l){localStorage.setItem("my_registrations",JSON.stringify(l))}
@@ -294,8 +289,6 @@ function clearSearch(){document.getElementById('searchInput').value="";document.
 function hideKeyboard(){document.activeElement.blur();window.scrollTo(0,0)}
 function togglePin(){let p=document.getElementById('pin');p.type=p.type=="password"?"text":"password"}
 function setListView(v){listView=v;renderAdmin()}
-
-// ===== CLEAR / FINISHED / MOVED AWAY =====
 function openClearStudent(){document.getElementById('clearModal').style.display='block';document.getElementById('clearStep1').style.display='block';document.getElementById('clearStep2').style.display='none';document.getElementById('clearLookup').value="";document.getElementById('clearLookupMsg').innerHTML="";foundClearIndex=-1;setClearReason('Graduated / Finished School');window.scrollTo(0,0)}
 function closeClearStudent(){document.getElementById('clearModal').style.display='none'}
 function setClearReason(r){clearReason=r;document.querySelectorAll('.reasonBtn').forEach(b=>b.classList.remove('active'));if(r.includes('Graduated'))document.getElementById('rGrad').classList.add('active');if(r.includes('Moved'))document.getElementById('rMove').classList.add('active');if(r.includes('Transferred'))document.getElementById('rTrans').classList.add('active');if(r=='Other')document.getElementById('rOther').classList.add('active')}
@@ -359,8 +352,6 @@ function clearAllGraduated(){
  list.forEach(s=>{if(!s.cleared&&s.yos=="Year 4"&&s.status!="Rejected"){s.cleared={reason:"Graduated / Finished School - Bulk Clear",details:"Year 4 Batch Clear",date:new Date().toLocaleString()};s.status="Cleared";s.clearRequest=null}});
  setList(list);renderAdmin();alert("✅ Cleared "+y4.length+" Year 4 students! Rooms are FREE!");
 }
-
-// ===== CHANGE ROOM =====
 function openChangeRoom(){document.getElementById('changeModal').style.display='block';document.getElementById('changeStep1').style.display='block';document.getElementById('changeStep2').style.display='none';document.getElementById('changeLookup').value="";document.getElementById('changeLookupMsg').innerHTML="";foundStudentIndex=-1;window.scrollTo(0,0)}
 function closeChangeRoom(){document.getElementById('changeModal').style.display='none'}
 function lookupStudent(){
@@ -388,8 +379,6 @@ function submitRoomChange(){
 function showChangeRequests(){let list=getList().filter(s=>s.pendingRoomChange);if(list.length==0){alert("No room change requests");return}alert("🔄 PENDING:\n\n"+list.map(s=>s.name+" - "+s.hostel+" "+s.room+" → "+s.pendingRoomChange.hostel+" "+s.pendingRoomChange.room).join("\n"));renderAdmin()}
 function approveRoomChange(i){let list=getList();let s=list[i];if(!s.pendingRoomChange)return;let oldH=s.hostel,oldR=s.room;s.hostel=s.pendingRoomChange.hostel;s.room=s.pendingRoomChange.room;s.roomType=s.pendingRoomChange.roomType;s.pendingRoomChange=null;setList(list);renderAdmin();alert("✅ CHANGED: "+s.name+" from "+oldH+" "+oldR+" to "+s.hostel+" "+s.room);let txt="Hello "+s.name+", ✅ Room change APPROVED! You moved to "+s.hostel+" "+s.room+" - Penuel Peter";window.open("https://wa.me/254"+s.phone.slice(-9)+"?text="+encodeURIComponent(txt),"_blank")}
 function rejectRoomChange(i){let list=getList();let s=list[i];s.pendingRoomChange=null;setList(list);renderAdmin();alert("Room change rejected");}
-
-// ===== HOSTEL / ROOM MANAGE =====
 function addHostel(){let n=document.getElementById('newHostelName').value.trim().toUpperCase();let r=parseInt(document.getElementById('newHostelRooms').value)||0;let p=document.getElementById('newHostelPay').value.trim();if(!n){alert("Enter Hostel Name");return}let h=getHostels();if(h.find(x=>x.name==n)){alert("Hostel already exists!");return}let rooms=Array.from({length:r},(_,i)=>"Room "+String(i+1).padStart(3,'0'));h.push({name:n,rooms:rooms,pay:p||"Paybill: -"});setHostels(h);selectedHostel=n;document.getElementById('newHostelName').value="";document.getElementById('newHostelRooms').value="";document.getElementById('newHostelPay').value="";renderHostelButtons();loadRooms();renderAdmin();alert("✅ HOSTEL ADDED: "+n)}
 function deleteHostel(name){if(!confirm("Delete hostel "+name+"?"))return;let h=getHostels().filter(x=>x.name!=name);if(h.length==0){alert("Cannot delete last hostel!");return}setHostels(h);if(selectedHostel==name)selectedHostel=h[0].name;renderHostelButtons();loadRooms();renderAdmin()}
 function editHostel(name){let h=getHostels();let x=h.find(v=>v.name==name);if(!x)return;let newPay=prompt("Edit Paybill for "+name,x.pay);if(newPay==null)return;let newName=prompt("Edit Hostel Name",x.name);if(newName==null||!newName.trim())return;newName=newName.trim().toUpperCase();if(newName!=name){getList().forEach(s=>{if(s.hostel==name)s.hostel=newName});setList(getList());x.name=newName;if(selectedHostel==name)selectedHostel=newName}x.pay=newPay;setHostels(h);renderHostelButtons();loadRooms();renderAdmin();alert("✅ Updated")}
@@ -398,7 +387,6 @@ function renderRoomManager(){let h=getHostels();let sel=document.getElementById(
 function addSingleRoom(){let hostelName=getRoomHostel();let rn=document.getElementById('newRoomNo').value.trim();if(!rn){alert("Enter Room No");return}if(!rn.toLowerCase().startsWith("room"))rn="Room "+rn.padStart(3,'0');let h=getHostels();let x=h.find(v=>v.name==hostelName);if(x.rooms.includes(rn)){alert("Room already exists!");return}x.rooms.push(rn);x.rooms.sort();setHostels(h);document.getElementById('newRoomNo').value="";renderHostelButtons();loadRooms();renderRoomManager();renderAdmin();alert("✅ ROOM ADDED: "+rn)}
 function removeRoom(hostelName,roomName){let occ=getList().filter(s=>s.hostel==hostelName&&s.room==roomName&&s.status!="Rejected"&&!s.cleared);if(occ.length>0){if(!confirm("Room has "+occ[0].name+"! Still remove?"))return}let h=getHostels();let x=h.find(v=>v.name==hostelName);x.rooms=x.rooms.filter(r=>r!=roomName);setHostels(h);renderHostelButtons();loadRooms();renderRoomManager();renderAdmin();alert("🗑️ Removed "+roomName)}
 function viewRoom(hostelName,roomName){let occ=getList().filter(s=>s.hostel==hostelName&&s.room==roomName&&!s.cleared);if(occ.length==0){alert("🚪 "+roomName+" in "+hostelName+" is EMPTY 🟢");return}alert("🚪 "+roomName+" in "+hostelName+"\n\n"+occ.map(s=>s.name+" - "+s.status+" - "+s.phone).join("\n"))}
-
 function save(){
  let room=document.getElementById('room').value, name=document.getElementById('name').value.trim(), idno=document.getElementById('idno').value.trim(), regno=document.getElementById('regno').value.trim(), phone=document.getElementById('phone').value.trim(), yos=document.getElementById('yos').value, school=document.getElementById('school').value.trim(), gender=selectedGender, emergency=document.getElementById('emergency').value.trim(), msg=document.getElementById('msg');
  if(!room||!name||!idno||!regno||!phone){msg.innerHTML="❌ Fill Room, Names, ID, Reg No, Phone";return}
@@ -407,7 +395,7 @@ function save(){
  let inRoom=list.filter(s=>s.hostel==selectedHostel&&s.room==room&&s.status!="Rejected"&&!s.cleared);
  if(inRoom.length>0){let cap=inRoom[0].roomType=="Single"?1:2;if(inRoom[0].roomType!=selectedStatus){msg.innerHTML="❌ ROOM STATUS MISMATCH! This room is "+inRoom[0].roomType;return}if(inRoom.length>=cap){msg.innerHTML="❌ ROOM FULL! Already has "+cap;return}}
  let rec={hostel:selectedHostel,room,roomType:selectedStatus,tenant:selectedTenant,name,idno,regno,phone,yos,school,gender,emergency,status:"Pending",date:new Date().toLocaleString()};
- list.push(rec);setList(list);
+ list.push(rec);setList(list);sendToSheet(rec);
  let text="🏠 NEW REGISTRATION - PENDING APPROVAL%0A%0ATenant: "+selectedTenant+"%0AHostel: "+selectedHostel+"%0ARoom: "+room+"%0ARoom Status: "+selectedStatus+"%0ANames: "+name+"%0AID: "+idno+"%0AReg: "+regno+"%0APhone: "+phone+"%0AYOS: "+yos+"%0ASchool: "+school+"%0AGender: "+gender+"%0AParent: "+emergency;
  msg.innerHTML="✅ SENT FOR APPROVAL! Wait for Admin to approve";
  window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+text,"_blank");
