@@ -127,12 +127,10 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 </div>
 <div id="adminContent" style="display:none">
 <button class="changePin" onclick="changePin()">🔑 CHANGE PIN</button>
-
 <div style="display:flex;gap:6px">
 <button style="background:#ff8f00;flex:1" onclick="showChangeRequests()">🔄 ROOM CHANGES: <span id="changeCount">0</span></button>
 <button style="background:#795548;flex:1" onclick="toggleClearedView()">📦 CLEARED: <span id="clearedCount">0</span></button>
 </div>
-
 <div class="clearBox">
 <h3 style="margin:0;text-align:center">📦 CLEAR FINISHED / MOVED AWAY</h3>
 <p style="font-size:12px;text-align:center">Graduated? Moved away? Clear them - room becomes FREE!</p>
@@ -145,7 +143,6 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 </div>
 <button style="background:#c62828" onclick="clearAllGraduated()">🎓 CLEAR ALL YEAR 4 - FINISHED SCHOOL</button>
 </div>
-
 <div class="hostelManage">
 <h3 style="margin:0;text-align:center">🏠 ADD / REMOVE HOSTEL</h3>
 <label>Hostel Name</label><input id="newHostelName" placeholder="e.g GREENVIEW">
@@ -194,7 +191,6 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 </div>
 <div class="frame-bottom"><div class="green"></div><div class="white"></div><div class="red"></div><div class="black"></div></div>
 </div>
-
 <div id="changeModal" class="changeModal">
 <div class="viewCard">
 <div class="viewHeader"><h2>🔄 CHANGE MY ROOM</h2><p style="margin:4px 0;font-size:12px">© Penuel Peter</p></div>
@@ -217,7 +213,6 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 <div style="padding:0 14px 14px"><button onclick="closeChangeRoom()" style="background:#666">⬅ CLOSE</button></div>
 </div>
 </div>
-
 <div id="clearModal" class="clearModal">
 <div class="viewCard">
 <div class="viewHeader" style="background:#795548"><h2>📦 CLEAR MY RECORD</h2><p style="margin:4px 0;font-size:12px">Finished / Moving Away - Penuel Peter</p></div>
@@ -247,7 +242,6 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 <div style="padding:0 14px 14px"><button onclick="closeClearStudent()" style="background:#666">⬅ CLOSE / CANCEL</button></div>
 </div>
 </div>
-
 <div id="viewModal" class="viewModal">
 <div class="viewCard">
 <div class="viewHeader"><h2>👁️ REGISTERED ENTITY</h2><p style="margin:4px 0;font-size:12px">© Penuel Peter</p></div>
@@ -255,12 +249,11 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 <div style="padding:0 14px 14px"><button onclick="closeView()" style="background:#666">⬅ CLOSE</button></div>
 </div>
 </div>
-
 <script>
 let OWNER_WHATSAPP="254768683797";
 let selectedHostel="PARKWOOD", selectedStatus="Single", selectedTenant="New", selectedGender="Male", reportTab="ALL", searchStatus="ALL", foundStudentIndex=-1, foundClearIndex=-1, clearReason="Graduated / Finished School", listView="ACTIVE";
 let MASTER_PIN="9999";
-const SHEET_URL="https://script.google.com/macros/s/AKfycbxTK1RuWWGZm1aYAYB69K-xc7TKgflvLcsUPAt41Z0OFCleFcqnYEpuL_R1cM62JttW/exec";
+const SHEET_URL="https://script.google.com/macros/s/AKfycbzFkkPgCc8YYMutLdsxElNz6FkSlGORUKVVnDXythSpOCf0-7W09G1ylJVmjmqSLnpI/exec";
 function sendToSheet(r){try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(r)});}catch(e){}}
 function getPin(){return localStorage.getItem("admin_pin")||"1234"}
 function getList(){return JSON.parse(localStorage.getItem("my_registrations")||"[]")}
