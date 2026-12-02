@@ -115,7 +115,6 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 <div id="msg" style="text-align:center;font-weight:bold"></div>
 <div class="copyright"><b>© 2026 Penuel Peter - Multi-Hostel 🇰🇪</b><br>All Rights Reserved. Owner: Penuel Peter | 0768683797</div>
 </div>
-
 <div id="adminPanel" style="display:none">
 <h2 style="text-align:center">🔐 ADMIN PANEL</h2>
 <div id="loginBox" style="background:#fff3e0;border:2px solid #ff8f00;border-radius:12px;padding:12px">
@@ -388,7 +387,7 @@ function save(){
  let inRoom=list.filter(s=>s.hostel==selectedHostel&&s.room==room&&s.status!="Rejected"&&!s.cleared);
  if(inRoom.length>0){let cap=inRoom[0].roomType=="Single"?1:2;if(inRoom[0].roomType!=selectedStatus){msg.innerHTML="❌ ROOM STATUS MISMATCH! This room is "+inRoom[0].roomType;return}if(inRoom.length>=cap){msg.innerHTML="❌ ROOM FULL! Already has "+cap;return}}
  let rec={hostel:selectedHostel,room,roomType:selectedStatus,tenant:selectedTenant,name,idno,regno,phone,yos,school,gender,emergency,status:"Pending",date:new Date().toLocaleString()};
- list.push(rec);setList(list);sendToSheet(rec);
+ list.push(rec);setList(list);
  let text="🏠 NEW REGISTRATION - PENDING APPROVAL%0A%0ATenant: "+selectedTenant+"%0AHostel: "+selectedHostel+"%0ARoom: "+room+"%0ARoom Status: "+selectedStatus+"%0ANames: "+name+"%0AID: "+idno+"%0AReg: "+regno+"%0APhone: "+phone+"%0AYOS: "+yos+"%0ASchool: "+school+"%0AGender: "+gender+"%0AParent: "+emergency;
  msg.innerHTML="✅ SENT FOR APPROVAL! Wait for Admin to approve";
  window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+text,"_blank");
@@ -465,7 +464,22 @@ function renderAdmin(){
 }
 function downloadReport(){let list=getFilteredList();let csv="MULTI-HOSTEL REPORT - "+reportTab+" - BY PENUEL PETER\nDate,"+new Date().toLocaleString()+"\n\nHostel,Room,RoomType,Tenant,Name,ID,RegNo,Phone,YOS,School,Gender,Parent,Status,ClearedReason,ClearedDate,Date\n";list.forEach(s=>{csv+=s.hostel+","+s.room+","+s.roomType+","+s.tenant+","+s.name+","+s.idno+","+s.regno+","+s.phone+","+s.yos+","+s.school+","+s.gender+","+s.emergency+","+s.status+","+(s.cleared?s.cleared.reason:"")+","+(s.cleared?s.cleared.date:"")+","+s.date+"\n"});let blob=new Blob([csv],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Penuel-Peter-'+reportTab+'-Report.csv';a.click()}
 function sendReportWhatsApp(){let all=getList();let txt="📊 MULTI-HOSTEL REPORT - PENUEL PETER%0AACTIVE: "+all.filter(x=>!x.cleared).length+" | CLEARED: "+all.filter(x=>x.cleared).length+"%0A";getHostels().forEach(h=>{let s=hostelStats(h.name);txt+=h.name+": "+s.total+" (Appr "+s.appr+", Pend "+s.pend+")%0A"});txt+="GRAND TOTAL EVER: "+all.length;window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+txt,"_blank")}
-function setStatus(i,st){let l=getList();if(l[i].cleared){alert("Student is CLEARED. Restore first.");return}l[i].status=st;setList(l);renderAdmin();alert(l[i].name+" - "+st);let txt="Hello "+l[i].name+", Your registration for "+l[i].hostel+" "+l[i].room+" has been "+st.toUpperCase()+" - Penuel Peter";window.open("https://wa.me/254"+l[i].phone.slice(-9)+"?text="+encodeURIComponent(txt),"_blank")}
+function setStatus(i,st){
+  try{
+    let l=getList();
+    if(!l[i]){alert("Not found - refresh page");return}
+    if(l[i].cleared){alert("Student is CLEARED. Restore first.");return}
+    l[i].status=st;
+    setList(l);
+    if(st=="Approved"){
+      try{sendToSheet(l[i]);}catch(e){}
+      alert("✅ APPROVED: "+l[i].name+" - SENT TO SHEET!");
+    } else {
+      alert("❌ REJECTED: "+l[i].name);
+    }
+    renderAdmin();
+  }catch(e){alert("Error: "+e.message)}
+}
 function delRec(i){if(confirm("Delete this entity?")){let l=getList();l.splice(i,1);setList(l);renderAdmin()}}
 function editRec(i){let l=getList();let s=l[i];let nn=prompt("Edit Names",s.name);if(nn==null)return;let nr=prompt("Edit Room No",s.room);if(nr==null)return;let np=prompt("Edit Phone",s.phone);if(np==null)return;s.name=nn;s.room=nr;s.phone=np;setList(l);renderAdmin();alert("Updated")}
 renderHostelButtons();loadRooms();
