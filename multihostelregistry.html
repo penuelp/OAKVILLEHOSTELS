@@ -252,7 +252,8 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 let OWNER_WHATSAPP="254768683797";
 let selectedHostel="PARKWOOD", selectedStatus="Single", selectedTenant="New", selectedGender="Male", reportTab="ALL", searchStatus="ALL", foundStudentIndex=-1, foundClearIndex=-1, clearReason="Graduated / Finished School", listView="ACTIVE";
 let MASTER_PIN="9999";
-const SHEET_URL="https://script.google.com/macros/s/AKfycbzAQaR6Prkx86HMBZWQAt7nn86bWfLJ5eyd3bE61_3qim3ETtGYarI3in30DE4Kqzv3/exec";
+const SHEET_URL="https://script.google.com/macros/s/AKfycby2-lVBh8tC91M8UaMtFejzaRSu2bbQN33J_oeGaNZUF7aTq6Puq8259_Emz4cen8rv/exec";`
+
 function sendToSheet(r){try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(r)});}catch(e){}}
 function getPin(){return localStorage.getItem("admin_pin")||"1234"}
 function getList(){return JSON.parse(localStorage.getItem("my_registrations")||"[]")}
