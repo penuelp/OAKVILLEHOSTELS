@@ -126,6 +126,8 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 </div>
 <div id="adminContent" style="display:none">
 <button class="changePin" onclick="changePin()">🔑 CHANGE PIN</button>
+<button style="background:#00843D" onclick="syncFromSheet()">🔄 SYNC FROM GOOGLE SHEET - SEE ALL TENANTS</button>
+<p id="syncMsg" style="text-align:center;font-weight:bold;font-size:13px"></p>
 <div style="display:flex;gap:6px">
 <button style="background:#ff8f00;flex:1" onclick="showChangeRequests()">🔄 ROOM CHANGES: <span id="changeCount">0</span></button>
 <button style="background:#795548;flex:1" onclick="toggleClearedView()">📦 CLEARED: <span id="clearedCount">0</span></button>
@@ -253,7 +255,8 @@ let OWNER_WHATSAPP="254768683797";
 let selectedHostel="PARKWOOD", selectedStatus="Single", selectedTenant="New", selectedGender="Male", reportTab="ALL", searchStatus="ALL", foundStudentIndex=-1, foundClearIndex=-1, clearReason="Graduated / Finished School", listView="ACTIVE";
 let MASTER_PIN="9999";
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzrIwteQLCt78-bRNTEuEIbB7UMPdp9pOQfTm1SgjRJkYFLM28E-Q1DdLF0HPrSD0QO/exec";
-function sendToSheet(r){try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(r)});}catch(e){}}
+function sendToSheet(r){r.action=r.action||"add";try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(r)});}catch(e){}}
+function syncFromSheet(){document.getElementById('syncMsg').innerHTML="⏳ Syncing from Sheet...";fetch(SHEET_URL).then(r=>r.json()).then(data=>{if(!Array.isArray(data)){document.getElementById('syncMsg').innerHTML="❌ Sheet returned no list. Check Apps Script doGet.";return}let local=getList();let merged=[...local];data.forEach(s=>{let exists=merged.findIndex(x=>String(x.phone)==String(s.phone)&&String(x.idno)==String(s.idno));if(exists==-1){merged.push(s)}else{merged[exists].status=s.status}});setList(merged);document.getElementById('syncMsg').innerHTML="✅ Synced! Now showing "+merged.length+" total from Sheet.";renderAdmin();}).catch(e=>{document.getElementById('syncMsg').innerHTML="❌ Sync failed: "+e.message+" - Open Sheet to see registrations directly."})}
 function getPin(){return localStorage.getItem("admin_pin")||"1234"}
 function getList(){return JSON.parse(localStorage.getItem("my_registrations")||"[]")}
 function setList(l){localStorage.setItem("my_registrations",JSON.stringify(l))}
@@ -388,6 +391,7 @@ function save(){
  if(inRoom.length>0){let cap=inRoom[0].roomType=="Single"?1:2;if(inRoom[0].roomType!=selectedStatus){msg.innerHTML="❌ ROOM STATUS MISMATCH! This room is "+inRoom[0].roomType;return}if(inRoom.length>=cap){msg.innerHTML="❌ ROOM FULL! Already has "+cap;return}}
  let rec={hostel:selectedHostel,room,roomType:selectedStatus,tenant:selectedTenant,name,idno,regno,phone,yos,school,gender,emergency,status:"Pending",date:new Date().toLocaleString()};
  list.push(rec);setList(list);
+ sendToSheet(rec);
  let text="🏠 NEW REGISTRATION - PENDING APPROVAL%0A%0ATenant: "+selectedTenant+"%0AHostel: "+selectedHostel+"%0ARoom: "+room+"%0ARoom Status: "+selectedStatus+"%0ANames: "+name+"%0AID: "+idno+"%0AReg: "+regno+"%0APhone: "+phone+"%0AYOS: "+yos+"%0ASchool: "+school+"%0AGender: "+gender+"%0AParent: "+emergency;
  msg.innerHTML="✅ SENT FOR APPROVAL! Wait for Admin to approve";
  window.open("https://wa.me/"+OWNER_WHATSAPP+"?text="+text,"_blank");
@@ -473,9 +477,10 @@ function setStatus(i,st){
     l[i].status=st;
     setList(l);
     if(st=="Approved"){
-      try{sendToSheet(l[i]);}catch(e){}
-      alert("✅ APPROVED: "+l[i].name+" - SENT TO SHEET!");
+      try{let u={...l[i], action:"update_status"}; sendToSheet(u);}catch(e){}
+      alert("✅ APPROVED: "+l[i].name+" - UPDATED IN SHEET!");
     } else {
+      try{let u={...l[i], action:"update_status"}; sendToSheet(u);}catch(e){}
       alert("❌ REJECTED: "+l[i].name);
     }
     renderAdmin();
