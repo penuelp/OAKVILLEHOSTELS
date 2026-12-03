@@ -254,7 +254,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0} td,th{bor
 let OWNER_WHATSAPP="254768683797";
 let selectedHostel="PARKWOOD", selectedStatus="Single", selectedTenant="New", selectedGender="Male", reportTab="ALL", searchStatus="ALL", foundStudentIndex=-1, foundClearIndex=-1, clearReason="Graduated / Finished School", listView="ACTIVE";
 let MASTER_PIN="9999";
-const SHEET_URL="https://script.google.com/macros/s/AKfycbwllLv_JWp_lcysh-lV-0IdhDMUScZXm-6TPKGrLmNDmRRqHv2iYq_K_crVLTBUIJFx/exec";
+const SHEET_URL="https://script.google.com/macros/s/AKfycbwwd-9hf24feVzcrAUPHUMFNkxlKkkm8YBq8rEMNOLSjIPlVXNewezUHGTxzENAx71q/exec";
 function sendToSheet(r){r.action=r.action||"add";try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify(r)});}catch(e){}}
 function syncFromSheet(){document.getElementById('syncMsg').innerHTML="⏳ Syncing from Sheet...";fetch(SHEET_URL).then(r=>r.json()).then(data=>{if(!Array.isArray(data)){document.getElementById('syncMsg').innerHTML="❌ Sheet returned no list. Check Apps Script doGet.";return}let local=getList();let merged=[...local];data.forEach(s=>{let exists=merged.findIndex(x=>String(x.phone)==String(s.phone)&&String(x.idno)==String(s.idno));if(exists==-1){merged.push(s)}else{merged[exists].status=s.status}});setList(merged);document.getElementById('syncMsg').innerHTML="✅ Synced! Now showing "+merged.length+" total from Sheet.";renderAdmin();}).catch(e=>{document.getElementById('syncMsg').innerHTML="❌ Sync failed: "+e.message+" - Open Sheet to see registrations directly."})}
 function getPin(){return localStorage.getItem("admin_pin")||"1234"}
